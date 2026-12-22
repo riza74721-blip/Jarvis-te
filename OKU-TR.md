@@ -1,9 +1,10 @@
-# JARVIS (PrivateAgent) — Türkçe sürüm
+# JARVIS — AZRION Studios
 
-Bu klasör, AbuZar Ansarii'nin MIT lisanslı "J.A.R.V.I.S. (PrivateAgent)" Flutter uygulamasının Türkçeye uyarlanmış hâlidir.
-Orijinal lisans ve telif notu LICENSE dosyasında aynen duruyor.
+Yapımcı: Rıza. Türkçe, sesli kişisel yapay zekâ yardımcısı.
+Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında > Açık kaynak lisansları altında duruyor.
 
 ## Neler değişti
+- "Seni kim yaptı?" diye sorulunca JARVIS "Beni Rıza yaptı" der. Ayarlar > Hakkında: JARVIS · AZRION Studios · Yapımcı: Rıza.
 - Tüm ekranlar, menüler, ayarlar, ilk kurulum, bildirimler ve HUD yazıları Türkçe.
 - JARVIS'in sesli cevapları ve yapay zekâ talimatları Türkçe: model her zaman doğal Türkçe cevap verir, "sir" yerine "efendim" der.
 - Sesli komutlar Türkçe de çalışır (İngilizceler de duruyor): "Cervis WhatsApp'ı aç", "annemi ara", "feneri aç",

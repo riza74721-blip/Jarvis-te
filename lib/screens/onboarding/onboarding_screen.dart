@@ -295,8 +295,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 Expanded(
                   child: Text(
                     _serviceEnabled
-                        ? 'Ekran kontrolü (PrivateAgent Ekran Kontrolü) açık'
-                        : 'Ekran kontrolü (PrivateAgent Ekran Kontrolü) KAPALI',
+                        ? 'Ekran kontrolü (JARVIS Ekran Kontrolü) açık'
+                        : 'Ekran kontrolü (JARVIS Ekran Kontrolü) KAPALI',
                     style: theme.textTheme.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w600),
                   ),
@@ -326,7 +326,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         Text(
           'Android 13 ve sonrasında önce Uygulama bilgisi → ⋮ menüsü → '
           '"Kısıtlanmış ayarlara izin ver" seçeneğini açman, ardından Erişilebilirlik → '
-          'İndirilen uygulamalar altında "PrivateAgent Ekran Kontrolü" hizmetini etkinleştirmen gerekebilir.',
+          'İndirilen uygulamalar altında "JARVIS Ekran Kontrolü" hizmetini etkinleştirmen gerekebilir.',
           style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant, height: 1.5),
         ),

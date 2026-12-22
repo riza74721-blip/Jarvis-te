@@ -96,7 +96,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Shows the PrivateAgent floating control bubble and transcript panel on top of other apps while the agent performs UI automation." />
+                android:value="Shows the JARVIS floating control bubble and transcript panel on top of other apps while the agent performs UI automation." />
         </service>
 
         <!-- Notification Listener for live email & SMS inbox triage -->

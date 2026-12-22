@@ -290,6 +290,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: const Color(0xFFF472B6),
                 ),
                 _appearanceCard(),
+                const SizedBox(height: 22),
+
+                _sectionHeader(
+                  icon: Icons.info_outline_rounded,
+                  title: 'Hakkında',
+                  color: const Color(0xFF94A3B8),
+                ),
+                _aboutCard(),
               ],
             ),
           ),
@@ -926,6 +934,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  static const String appVersion = '1.2.0-tr';
+  static const String developerName = 'AZRION Studios';
+
+  Widget _aboutCard() {
+    final theme = Theme.of(context);
+    return GlassCard(
+      borderRadius: 22,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'JARVIS',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 1.2),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$developerName · Yapımcı: Rıza',
+            style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Sürüm $appVersion',
+            style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 32)),
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: 'JARVIS',
+              applicationVersion: appVersion,
+              applicationLegalese: '© 2026 $developerName',
+            ),
+            child: const Text('Açık kaynak lisansları', style: TextStyle(fontSize: 12)),
+          ),
         ],
       ),
     );

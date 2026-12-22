@@ -107,7 +107,7 @@ class TelegramService extends ChangeNotifier {
     if (allowed.isEmpty && owner.isEmpty) {
       await settings.setTelegramOwnerChatId(chatId);
       await sendMessage(chatId,
-          '👋 PrivateAgent bu sohbetle eşleşti. Bana istediğin görevi gönder, örneğin:\n'
+          '👋 JARVIS bu sohbetle eşleşti. Bana istediğin görevi gönder, örneğin:\n'
           '"YouTube\'u aç ve lofi müzik ara".\n\n'
           'Komutlar: /status (durum) /screenshot (ekran görüntüsü) /cancel (iptal)');
       return;
@@ -144,7 +144,7 @@ class TelegramService extends ChangeNotifier {
   /// Sends a PNG screenshot (base64) as a photo message.
   Future<bool> sendScreenshot(String chatId, String base64Png,
       {String? caption}) async {
-    return sendPhoto(chatId, base64Png, caption: caption ?? 'PrivateAgent ekran görüntüsü');
+    return sendPhoto(chatId, base64Png, caption: caption ?? 'JARVIS ekran görüntüsü');
   }
 
   /// Sends a photo (base64 string or byte array) to Telegram with custom caption.

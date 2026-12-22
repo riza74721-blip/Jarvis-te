@@ -297,8 +297,8 @@ class TaskExecutor extends ChangeNotifier {
       if (!await _automation.isServiceEnabled()) {
         _log(
           ChatMessage.error(
-            'Erişilebilirlik hizmeti KAPALI. Sistem ayarlarından "PrivateAgent Screen '
-            'Control" hizmetini açıp tekrar deneyin.',
+            'Erişilebilirlik hizmeti KAPALI. Sistem ayarlarından "JARVIS Ekran '
+            'Kontrolü" hizmetini açıp tekrar deneyin.',
           ),
         );
         return status;
@@ -638,7 +638,7 @@ class TaskExecutor extends ChangeNotifier {
       await VoiceService.instance.speak(summary);
     }
     await SystemControlService.instance.notify(
-      'PrivateAgent — $statusLabel',
+      'JARVIS — $statusLabel',
       '$goal\n$summary',
     );
 

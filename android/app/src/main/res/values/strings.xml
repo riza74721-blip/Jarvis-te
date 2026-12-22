@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">JARVIS</string>
-    <string name="accessibility_service_label">PrivateAgent Ekran Kontrolü</string>
+    <string name="accessibility_service_label">JARVIS Ekran Kontrolü</string>
     <string name="accessibility_service_description">JARVIS bu hizmeti, senin istediğin bir görevi otomatik yaparken ekrandaki düzeni okumak ve senin yerine dokunmak, kaydırmak ve yazı yazmak için kullanır. Ekran içeriği, yalnızca senin ayarladığın yapay zekâ sağlayıcısına gönderildiğinde cihazdan çıkar. Tüm otomasyonu durdurmak için bu hizmeti istediğin zaman kapatabilirsin.</string>
 </resources>

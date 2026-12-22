@@ -1522,7 +1522,7 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
         'HTTP-Referer': 'https://privateagent.local',
-        'X-Title': 'PrivateAgent',
+        'X-Title': 'JARVIS',
       },
     };
 

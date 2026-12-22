@@ -618,7 +618,7 @@ class PersonalityService extends ChangeNotifier {
     final options = [
       'Beni Rıza yaptı, efendim.',
       'Beni Rıza yaptı ve geliştirdi, efendim.',
-      'Yapımcım Rıza, efendim.',
+      'Yapımcım Rıza, efendim. AZRION Studios ailesindenim.',
       'Beni Rıza yarattı. Ses algımdan cihaz kontrollerime kadar her şey onun emeği.',
     ];
     return _pick(options);

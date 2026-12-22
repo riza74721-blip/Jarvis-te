@@ -156,7 +156,7 @@ class _TaskHistoryScreenState extends State<TaskHistoryScreen> {
                   text: 'Görev: ${entry.goal}\n'
                       'Durum: ${_statusTr(entry.status)} • ${entry.steps} adım\n\n'
                       '${entry.logs.join('\n')}',
-                  subject: 'PrivateAgent görev kaydı',
+                  subject: 'JARVIS görev kaydı',
                 )),
                 icon: const Icon(Icons.share_outlined, size: 16),
                 label: const Text('Kaydı paylaş'),

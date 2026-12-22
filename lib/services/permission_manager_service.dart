@@ -99,7 +99,7 @@ class PermissionManagerService extends ChangeNotifier {
       AppPermissionInfo(
         type: AppPermissionType.accessibility,
         title: 'Erişilebilirlik Hizmeti',
-        description: 'PrivateAgent\'ın uygulamalarda dokunmasını, yazmasını, kaydırmasını ve görevleri kendi başına yürütmesini sağlar.',
+        description: 'JARVIS\'in uygulamalarda dokunmasını, yazmasını, kaydırmasını ve görevleri kendi başına yürütmesini sağlar.',
         icon: Icons.accessibility_new_rounded,
         isGranted: accessibilityStatus,
         isSystemSettingsOnly: true,
