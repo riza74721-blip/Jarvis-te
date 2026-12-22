@@ -1310,7 +1310,7 @@ class JarvisService extends ChangeNotifier {
       return;
     }
 
-    // 3e-2b. Creator & Builder Identity (Built by Abuzar)
+    // 3e-2b. Creator & Builder Identity (Built by Rıza)
     if (lower.contains('who built you') ||
         lower.contains('who created you') ||
         lower.contains('who made you') ||
@@ -1324,7 +1324,9 @@ class JarvisService extends ChangeNotifier {
         lower.contains('who design you') ||
         lower.contains('who coded you') ||
         lower.contains('who write you') ||
-        RegExp(r'seni kim (yapti|yaratti|gelistirdi|tasarladi|kodladi|programladi|olusturdu)').hasMatch(lower) ||
+        RegExp(r'seni kim(ler)? (yapti|yaratti|gelistirdi|tasarladi|kodladi|programladi|olusturdu|yazdi|uretti)').hasMatch(lower) ||
+        RegExp(r'kim (yapti|yaratti|gelistirdi|tasarladi|kodladi) seni').hasMatch(lower) ||
+        lower.contains('kimin eserisin') ||
         lower.contains('yaraticin kim') ||
         lower.contains('gelistiricin kim') ||
         lower.contains('yapimcin kim') ||
@@ -1335,7 +1337,7 @@ class JarvisService extends ChangeNotifier {
       final reply = PersonalityService.instance.getCreatorAnswer();
       _lastJarvisSpeech = reply;
       _phase = JarvisPhase.speaking;
-      _statusMessage = 'YAPIMCI // ABUZAR';
+      _statusMessage = 'YAPIMCI // RIZA';
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();

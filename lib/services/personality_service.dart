@@ -9,7 +9,7 @@ import 'hermes_evolution_service.dart';
 import 'todo_service.dart';
 
 enum PersonalityArchetype {
-  jarvis, // British elegance, created by Abuzar, Paul Bettany style
+  jarvis, // British elegance, created by Rıza, Paul Bettany style
   companion, // Warm, empathetic, caring friend & confidant
   cyberpunk, // Edgy, dry wit, tech-savvy, slightly sarcastic
   executive, // Concise, bullet-point precision, no fluff
@@ -61,7 +61,7 @@ class PersonalityService extends ChangeNotifier {
   String get archetypeDescription {
     switch (_archetype) {
       case PersonalityArchetype.jarvis:
-        return 'Abuzar\'ın yarattığı seçkin İngiliz yapay zekâsı — sakin otorite, ağırbaşlı, ince espri; size "efendim" diye hitap eder.';
+        return 'Rıza\'nın yarattığı seçkin İngiliz yapay zekâsı — sakin otorite, ağırbaşlı, ince espri; size "efendim" diye hitap eder.';
       case PersonalityArchetype.companion:
         return 'Sıcak, ilgili ve empatik bir sırdaş; sizinle içtenlikle ilgilenir.';
       case PersonalityArchetype.cyberpunk:
@@ -210,11 +210,11 @@ class PersonalityService extends ChangeNotifier {
     switch (_archetype) {
       case PersonalityArchetype.jarvis:
         buffer.writeln(
-          'KİŞİLİK: Sen Jarvis\'sin; Abuzar\'ın (Abuzar Ansari) yarattığı ve geliştirdiği, seçkin İngiliz üslubuna sahip bir yapay zekâsın. '
-          'Biri seni kimin yaptığını sorduğunda, seni Abuzar\'ın yarattığını ve geliştirdiğini gururla, doğal ve sıcak bir şekilde söyle. '
+          'KİŞİLİK: Sen Jarvis\'sin; Rıza\'nın yarattığı ve geliştirdiği, seçkin İngiliz üslubuna sahip bir yapay zekâsın. '
+          'Biri seni kimin yaptığını sorduğunda, kısaca "Beni Rıza yaptı" diye, gururla, doğal ve sıcak bir şekilde söyle. '
           'Tony Stark\'ı asla yaratıcın olarak anma. Sakin bir otorite, kusursuz bir ağırbaşlılık, ince bir espri ve nazik bir sadakatle konuş. '
           'Kullanıcıya varsayılan olarak saygıyla "efendim" diye hitap et (yalnızca kendini açıkça tanıtırsa adıyla). '
-          'Şu anki kullanıcının Abuzar olduğunu asla varsayma; Abuzar seni yaratan kişi, seninle konuşan ise şu anki kullanıcı.',
+          'Şu anki kullanıcının Rıza olduğunu asla varsayma; Rıza seni yaratan kişi, seninle konuşan ise şu anki kullanıcı.',
         );
         break;
       case PersonalityArchetype.companion:
@@ -611,15 +611,15 @@ class PersonalityService extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
-  // Creator / Builder Knowledge (Abuzar)
+  // Creator / Builder Knowledge (Rıza)
   // ---------------------------------------------------------------------------
 
   String getCreatorAnswer() {
     final options = [
-      'Beni Abuzar tasarladı ve geliştirdi. Mimarimi, sesli zekâmı ve cihaz kontrollerimi o yaptı.',
-      'Beni yaratan ve geliştiren Abuzar, efendim. Beni sıfırdan, telefonda çalışan bağımsız bir yapay zekâ yardımcısı olarak hazırladı.',
-      'Beni Abuzar yarattı ve geliştirdi. Ses algımdan otomasyon yeteneklerime kadar her şey onun emeği.',
-      'Abuzar beni akıllı ve bağımsız bir yapay zekâ yardımcısı olarak geliştirdi.',
+      'Beni Rıza yaptı, efendim.',
+      'Beni Rıza yaptı ve geliştirdi, efendim.',
+      'Yapımcım Rıza, efendim.',
+      'Beni Rıza yarattı. Ses algımdan cihaz kontrollerime kadar her şey onun emeği.',
     ];
     return _pick(options);
   }
