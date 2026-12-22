@@ -24,6 +24,6 @@ Orijinal lisans ve telif notu LICENSE dosyasında aynen duruyor.
 - Telefonda test edilmedi. Kod hatasız derleniyor (flutter analyze: 0 hata), 65/65 test geçiyor.
 
 ## Derleme
-GitHub Actions ile: .github/workflows/build-apk.yml hazır. Depoya yüklenince APK "Actions > JARVIS-TR-apk" altında çıkar.
+GitHub Actions ile: .github/workflows/build-apk.yml hazır. Depoya yüklenince APK hem "Actions > JARVIS-TR-apk" altında hem de "Releases" sayfasında çıkar. Flutter 3.50.4 için Gradle 9.3.1 ve Android Gradle Plugin 9.1.1 ayarlandı.
 Bilgisayarda: Flutter 3.50.4 + Android Studio kur, bu klasörde `flutter pub get` ve `flutter build apk --release` çalıştır.
 APK: build/app/outputs/flutter-apk/app-release.apk
