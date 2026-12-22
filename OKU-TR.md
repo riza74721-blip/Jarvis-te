@@ -1,0 +1,29 @@
+# JARVIS (PrivateAgent) — Türkçe sürüm
+
+Bu klasör, AbuZar Ansarii'nin MIT lisanslı "J.A.R.V.I.S. (PrivateAgent)" Flutter uygulamasının Türkçeye uyarlanmış hâlidir.
+Orijinal lisans ve telif notu LICENSE dosyasında aynen duruyor.
+
+## Neler değişti
+- Tüm ekranlar, menüler, ayarlar, ilk kurulum, bildirimler ve HUD yazıları Türkçe.
+- JARVIS'in sesli cevapları ve yapay zekâ talimatları Türkçe: model her zaman doğal Türkçe cevap verir, "sir" yerine "efendim" der.
+- Sesli komutlar Türkçe de çalışır (İngilizceler de duruyor): "Cervis WhatsApp'ı aç", "annemi ara", "feneri aç",
+  "sesi kıs", "sessize al", "ekran görüntüsü al", "yarın saat 5'te toplantıyı hatırlat", "yapılacaklara yumurta ekle",
+  "not al ...", "kendini geliştir", "her zaman dinle", "günaydın", "ders modu", "uyku modu" gibi.
+  Uyandırma kelimesi: jarvis / cervis / carvis / hey jarvis / merhaba jarvis.
+- Konuşma tanıma Türkçe (tr-TR). Telefonun Google konuşma tanıma hizmetini kullanır.
+- Ses: varsayılan Microsoft sinirsel Türkçe ses "Ahmet" (tr-TR-AhmetNeural, ücretsiz). Ayarlardan "Emel" (kadın) seçilebilir.
+  İnternet yoksa telefonun kendi Türkçe sesi (tr-TR) kullanılır.
+- Uygulama kimliği com.privateagent.private_agent.tr: orijinal uygulamayla çakışmaz, yan yana kurulabilir.
+- Ücretli hiçbir servis açılmadı. API anahtarları senin, uygulamaya sen girersin.
+
+## Bilinen sınırlar
+- Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;
+  bu sorun bu uygulamada da çıkabilir. Çıkarsa yazarak kullanım tamamen çalışır.
+- Tarih biçimi bazı listelerde İngilizce ay adıyla görünebilir (intl Türkçe tarih verisi yüklü değil).
+- Örnek profil verileri (ör. form doldurmadaki demo isim) orijinaldeki gibi duruyor.
+- Telefonda test edilmedi. Kod hatasız derleniyor (flutter analyze: 0 hata), 65/65 test geçiyor.
+
+## Derleme
+GitHub Actions ile: .github/workflows/build-apk.yml hazır. Depoya yüklenince APK "Actions > JARVIS-TR-apk" altında çıkar.
+Bilgisayarda: Flutter 3.50.4 + Android Studio kur, bu klasörde `flutter pub get` ve `flutter build apk --release` çalıştır.
+APK: build/app/outputs/flutter-apk/app-release.apk
