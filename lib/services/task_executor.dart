@@ -250,7 +250,7 @@ class TaskExecutor extends ChangeNotifier {
     } on AiException catch (e) {
       if (fullResponseBuffer.isEmpty) {
         logs.remove(agentMsg);
-        _log(ChatMessage.error('Yapay zekâ isteği başarısız: $e'));
+        _log(ChatMessage.error('$e'));
       }
     } catch (e) {
       if (fullResponseBuffer.isEmpty) {
@@ -392,7 +392,7 @@ class TaskExecutor extends ChangeNotifier {
           history: history,
         );
       } on AiException catch (e) {
-        _log(ChatMessage.error('Yapay zekâ isteği başarısız: $e'));
+        _log(ChatMessage.error('$e'));
         return TaskStatus.failed;
       }
 

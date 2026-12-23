@@ -939,7 +939,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  static const String appVersion = '1.2.0-tr';
+  static const String appVersion = '1.2.1-tr';
   static const String developerName = 'AZRION Studios';
 
   Widget _aboutCard() {

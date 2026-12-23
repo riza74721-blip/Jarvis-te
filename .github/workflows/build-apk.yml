@@ -31,7 +31,7 @@ jobs:
       - name: APK'yı sürüm olarak ekle
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.0-tr-${{ github.run_number }}
+          tag_name: v1.2.1-tr-${{ github.run_number }}
           name: JARVIS Türkçe ${{ github.run_number }}
           prerelease: true
           files: build/app/outputs/flutter-apk/app-release.apk

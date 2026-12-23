@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'conversational_memory_service.dart';
@@ -14,9 +15,41 @@ class AiException implements Exception {
   final int? statusCode;
   const AiException(this.message, {this.statusCode});
 
-  @override
-  String toString() =>
+  /// Raw server detail, for logs only.
+  String get debugDetail =>
       statusCode == null ? message : 'HTTP $statusCode: $message';
+
+  /// Short Turkish text shown to the user instead of raw JSON.
+  @override
+  String toString() {
+    final code = statusCode;
+    if (code == null) return message;
+    if (code == 401 || code == 403) {
+      return 'API anahtarı geçersiz ya da bu modele izni yok. Ayarlar > Yapay Zekâ Motoru\'ndan anahtarı kontrol et.';
+    }
+    if (code == 404) {
+      return 'Seçili yapay zekâ modeli artık kullanılamıyor. Ayarlar > Yapay Zekâ Motoru\'ndan başka bir model seç '
+          '(Gemini için: ${SettingsService.kGeminiDefaultModel}).';
+    }
+    if (code == 429) {
+      return 'Yapay zekâ kullanım sınırı doldu. Biraz bekleyip tekrar dene.';
+    }
+    if (code >= 500) {
+      return 'Yapay zekâ sunucusu şu an yanıt vermiyor. Biraz sonra tekrar dene.';
+    }
+    return 'Yapay zekâ isteği başarısız oldu (hata $code).';
+  }
+}
+
+/// True when an error body says the requested model does not exist (anymore).
+bool _isModelGoneError(int status, String body) {
+  if (status == 404) return true;
+  final b = body.toLowerCase();
+  return (status == 400 || status == 410) &&
+      (b.contains('no longer available') ||
+          b.contains('not found') ||
+          b.contains('is not supported') ||
+          b.contains('deprecated'));
 }
 
 /// Language rule injected into every user-facing system prompt so the model
@@ -1076,9 +1109,16 @@ Bu modda ekrana doğrudan dokunamazsın. Kullanıcı cihazda fiziksel bir işlem
 
     if (res.statusCode != 200) {
       final resBody = await res.stream.bytesToString();
+      if (_isModelGoneError(res.statusCode, resBody) &&
+          await _switchToAvailableGeminiModel(settings)) {
+        // Model was retired: retry once with the replacement (non-streaming).
+        yield await chat(message: message, history: history);
+        return;
+      }
       final snippet = resBody.length > 300
           ? '${resBody.substring(0, 300)}…'
           : resBody;
+      debugPrint('[AiService] HTTP ${res.statusCode}: $snippet');
       throw AiException(snippet, statusCode: res.statusCode);
     }
 
@@ -1489,11 +1529,92 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
     }
   }
 
+  /// When Google retires a Gemini model, pick a live one and save it.
+  /// Returns true when the model was changed and the request can be retried.
+  Future<bool> _switchToAvailableGeminiModel(SettingsService settings) async {
+    if (!settings.isGeminiBackend) return false;
+    final current = settings.model.trim();
+    final available = await _listGeminiModels(settings);
+    String? pick;
+    if (available.isNotEmpty) {
+      pick = pickBestGeminiModel(available, exclude: current);
+    } else {
+      // Model list unreachable: try the self-updating alias, then a stable one.
+      for (final m in const [SettingsService.kGeminiDefaultModel, 'gemini-2.5-flash']) {
+        if (m != current) {
+          pick = m;
+          break;
+        }
+      }
+    }
+    if (pick == null || pick == current) return false;
+    debugPrint('[AiService] Gemini model "$current" unavailable, switching to "$pick"');
+    await settings.setModel(pick);
+    return true;
+  }
+
+  Future<List<String>> _listGeminiModels(SettingsService settings) async {
+    try {
+      final base = settings.baseUrl.replaceAll(RegExp(r'/+$'), '');
+      final res = await _client
+          .get(Uri.parse('$base/models'), headers: {'Authorization': 'Bearer ${settings.apiKey}'})
+          .timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) return const [];
+      final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+      final data = decoded is Map ? decoded['data'] : null;
+      if (data is! List) return const [];
+      return data
+          .map((m) => m is Map ? '${m['id'] ?? ''}' : '')
+          .map((id) => id.replaceFirst('models/', ''))
+          .where((id) => id.startsWith('gemini'))
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Chooses the best chat model from Google's live model list: the
+  /// self-updating Flash alias if offered, otherwise the newest stable Flash.
+  static String? pickBestGeminiModel(List<String> ids, {String exclude = ''}) {
+    final skip = RegExp(
+      r'(embedding|tts|image|audio|live|aqa|imagen|veo|robotics|computer-use|native|thinking-exp)',
+    );
+    final usable = ids
+        .where((id) => id != exclude && !SettingsService.isRetiredGeminiModel(id) && !skip.hasMatch(id))
+        .toList();
+    if (usable.isEmpty) return null;
+    if (usable.contains(SettingsService.kGeminiDefaultModel)) {
+      return SettingsService.kGeminiDefaultModel;
+    }
+    int rank(String id) {
+      final flash = id.contains('flash');
+      final lite = id.contains('lite');
+      final unstable = id.contains('preview') || id.contains('exp');
+      if (flash && !lite && !unstable) return 0;
+      if (flash && !lite) return 1;
+      if (flash) return 2;
+      return unstable ? 4 : 3;
+    }
+
+    double version(String id) {
+      final m = RegExp(r'gemini-(\d+(?:\.\d+)?)').firstMatch(id);
+      return m == null ? 0 : double.tryParse(m.group(1)!) ?? 0;
+    }
+
+    usable.sort((a, b) {
+      final r = rank(a).compareTo(rank(b));
+      if (r != 0) return r;
+      return version(b).compareTo(version(a));
+    });
+    return usable.first;
+  }
+
   /// Shared request/response plumbing for [complete], [chat], and [completeMultimodal].
   Future<String> _postChatCompletion(
     List<Map<String, dynamic>> messages,
-    SettingsService settings,
-  ) async {
+    SettingsService settings, {
+    bool modelRetried = false,
+  }) async {
     if (settings.apiKey.isEmpty && !_isLocalBackend) {
       throw const AiException(
         'API anahtarı ayarlanmamış. Önce Ayarlar\'ı açıp bir anahtar ekleyin.',
@@ -1546,9 +1667,15 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
     }
 
     if (res.statusCode != 200) {
+      if (!modelRetried &&
+          _isModelGoneError(res.statusCode, res.body) &&
+          await _switchToAvailableGeminiModel(settings)) {
+        return _postChatCompletion(messages, settings, modelRetried: true);
+      }
       final snippet = res.body.length > 300
           ? '${res.body.substring(0, 300)}…'
           : res.body;
+      debugPrint('[AiService] HTTP ${res.statusCode}: $snippet');
       throw AiException(snippet, statusCode: res.statusCode);
     }
 

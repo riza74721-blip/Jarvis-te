@@ -36,7 +36,25 @@ class SettingsService extends ChangeNotifier {
     if (_prefs?.getBool('ai_use_system_prompt') != true) {
       await _prefs?.setBool('ai_use_system_prompt', true);
     }
+    // Google shut down the Gemini 1.x/2.0 models: move a saved retired model
+    // to the self-updating alias so chat keeps working.
+    final savedModel = _prefs?.getString('ai_model');
+    if (savedModel != null && isGeminiBackend && isRetiredGeminiModel(savedModel)) {
+      await _prefs?.setString('ai_model', kGeminiDefaultModel);
+    }
   }
+
+  /// Google's self-updating Flash alias (always points at the current Flash).
+  static const String kGeminiDefaultModel = 'gemini-flash-latest';
+
+  /// Gemini models Google has shut down (1.0, 1.5, 2.0 families).
+  static bool isRetiredGeminiModel(String model) => RegExp(
+        r'^(models/)?gemini-(1\.0|1\.5|2\.0|pro$|pro-vision)',
+      ).hasMatch(model.trim().toLowerCase());
+
+  /// True when the configured endpoint is Google's Gemini API.
+  bool get isGeminiBackend =>
+      provider == 'gemini' || baseUrl.contains('generativelanguage.googleapis.com');
 
   // ------------------------------------------------------------------
   // AI provider
@@ -58,7 +76,7 @@ class SettingsService extends ChangeNotifier {
     'gemini': (
       label: 'Google Gemini',
       baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-      model: 'gemini-2.0-flash',
+      model: kGeminiDefaultModel,
     ),
     'openrouter': (
       label: 'OpenRouter',

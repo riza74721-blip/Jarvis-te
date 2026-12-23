@@ -726,7 +726,8 @@ void main() {
       await CalendarReminderService.instance.addItem(
         title: 'Jack',
         description: 'Meeting with Jack',
-        dateTime: DateTime.now().add(const Duration(hours: 2)),
+        // Keep the meeting on today's date even late in the evening.
+        dateTime: _laterToday(),
         durationMinutes: 30,
         isReminder: false,
       );
@@ -1003,4 +1004,14 @@ void main() {
       expect(settings.jarvisScreenStyle, JarvisScreenStyle.arcReactor);
     });
   });
+}
+
+DateTime _laterToday() {
+  final now = DateTime.now();
+  final inTwoHours = now.add(const Duration(hours: 2));
+  if (inTwoHours.day == now.day) return inTwoHours;
+  final halfway = now.add(Duration(
+    seconds: DateTime(now.year, now.month, now.day, 23, 59, 59).difference(now).inSeconds ~/ 2,
+  ));
+  return halfway;
 }
