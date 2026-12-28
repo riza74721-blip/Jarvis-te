@@ -72,6 +72,11 @@ class MainActivity : FlutterActivity() {
     private var playResult: MethodChannel.Result? = null
 
     private val cameraRequestCode = 9102
+    private val pickFileRequestCode = 9201
+    private val callRoleRequestCode = 9202
+    private var pendingPickResult: MethodChannel.Result? = null
+    private var pendingRoleResult: MethodChannel.Result? = null
+    private var sharedFile: Map<String, Any?>? = null
     private var pendingCameraResult: MethodChannel.Result? = null
     private var currentPhotoPath: String? = null
 
@@ -91,8 +96,70 @@ class MainActivity : FlutterActivity() {
     // Charging & Power Telemetry Receiver
     private var powerReceiver: android.content.BroadcastReceiver? = null
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        captureShare(intent)
+    }
+
+    /** WhatsApp "Sohbeti dışa aktar" → Paylaş → JARVIS ile gelen dosya. */
+    private fun captureShare(intent: Intent?) {
+        if (intent == null) return
+        try {
+            if (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE) {
+                val uris = ArrayList<Uri>()
+                if (intent.action == Intent.ACTION_SEND) {
+                    @Suppress("DEPRECATION")
+                    (intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))?.let { uris.add(it) }
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris.addAll(it) }
+                }
+                val uri = uris.firstOrNull { (displayName(it) ?: "").lowercase().let { n -> n.endsWith(".zip") || n.endsWith(".txt") } }
+                    ?: uris.firstOrNull()
+                if (uri != null) {
+                    val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    if (bytes != null && bytes.size < 200 * 1024 * 1024) {
+                        sharedFile = mapOf("name" to (displayName(uri) ?: "paylasilan"), "bytes" to bytes)
+                        CommBridge.emit("sharedFile", mapOf("name" to (displayName(uri) ?: "")))
+                    }
+                } else {
+                    val text = intent.getStringExtra(Intent.EXTRA_TEXT)
+                    if (!text.isNullOrBlank()) {
+                        sharedFile = mapOf("name" to "paylasilan.txt", "bytes" to text.toByteArray())
+                        CommBridge.emit("sharedFile", mapOf("name" to "paylasilan.txt"))
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun displayName(uri: Uri): String? = try {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+    } catch (_: Exception) { null }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == pickFileRequestCode) {
+            val r = pendingPickResult
+            pendingPickResult = null
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) { r?.success(null); return }
+            try {
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                r?.success(mapOf("name" to (displayName(uri) ?: "dosya"), "bytes" to bytes))
+            } catch (e: Exception) {
+                r?.error("PICK_ERROR", "Dosya okunamadı", null)
+            }
+            return
+        }
+        if (requestCode == callRoleRequestCode) {
+            val r = pendingRoleResult
+            pendingRoleResult = null
+            r?.success(resultCode == RESULT_OK)
+            return
+        }
         if (requestCode == cameraRequestCode) {
             val result = pendingCameraResult
             pendingCameraResult = null
@@ -677,8 +744,131 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun setupCommChannels(flutterEngine: FlutterEngine) {
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "com.privateagent/secure").setMethodCallHandler { call, result ->
+            try {
+                val data = call.argument<ByteArray>("data") ?: ByteArray(0)
+                when (call.method) {
+                    "encrypt" -> result.success(SecureCrypto.encrypt(data))
+                    "decrypt" -> result.success(SecureCrypto.decrypt(data))
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                // İçerik günlüğe yazılmaz.
+                result.error("CRYPTO", "Şifreleme hatası", null)
+            }
+        }
+        val comm = MethodChannel(messenger, "com.privateagent/comm")
+        CommBridge.channel = comm
+        CommBridge.watchAudioRoute(this)
+        comm.setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "openWhatsAppChat" -> {
+                        CommBridge.suppressOwnerEventsUntil = System.currentTimeMillis() + 3000
+                        result.success(CommBridge.openWhatsAppChat(this,
+                            call.argument<String>("phone") ?: "",
+                            call.argument<String>("text"),
+                            call.argument<String>("package") ?: "com.whatsapp"))
+                    }
+                    "installedPackages" -> result.success(CommBridge.installed(this,
+                        call.argument<List<String>>("packages") ?: emptyList()))
+                    "suppressOwnerEvents" -> {
+                        val ms = (call.argument<Number>("ms") ?: 3000).toLong()
+                        CommBridge.suppressOwnerEventsUntil = System.currentTimeMillis() + ms
+                        result.success(true)
+                    }
+                    "replyViaNotification" -> result.success(CommBridge.replyViaNotification(this,
+                        call.argument<String>("key") ?: "", call.argument<String>("text") ?: ""))
+                    "canReplyViaNotification" -> result.success(
+                        CommBridge.replyActions.containsKey(call.argument<String>("key") ?: ""))
+                    "headsetConnected" -> result.success(CommBridge.headsetConnected(this))
+                    "setLiveConfig" -> {
+                        CommBridge.liveEnabled = call.argument<Boolean>("enabled") ?: false
+                        CommBridge.excludedPackages = (call.argument<List<String>>("excluded") ?: emptyList()).toSet()
+                        if (CommBridge.liveEnabled) CommBridge.showLiveIndicator(this,
+                            call.argument<String>("text") ?: "Ekran takibi açık")
+                        else CommBridge.hideLiveIndicator(this)
+                        result.success(true)
+                    }
+                    "drainEvents" -> result.success(CommBridge.drainBacklog())
+                    "pickFile" -> {
+                        pendingPickResult?.success(null)
+                        pendingPickResult = result
+                        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "application/zip",
+                                "application/json", "application/x-zip-compressed", "application/octet-stream"))
+                        }
+                        startActivityForResult(i, pickFileRequestCode)
+                    }
+                    "takeSharedFile" -> { result.success(sharedFile); sharedFile = null }
+                    "requestCallScreeningRole" -> {
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            val rm = getSystemService(android.app.role.RoleManager::class.java)
+                            if (rm.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING)) {
+                                result.success(true)
+                            } else {
+                                pendingRoleResult?.success(false)
+                                pendingRoleResult = result
+                                startActivityForResult(rm.createRequestRoleIntent(
+                                    android.app.role.RoleManager.ROLE_CALL_SCREENING), callRoleRequestCode)
+                            }
+                        } else result.success(false)
+                    }
+                    "callScreeningRoleHeld" -> {
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            val rm = getSystemService(android.app.role.RoleManager::class.java)
+                            result.success(rm.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING))
+                        } else result.success(false)
+                    }
+                    "answerCall", "endCall" -> {
+                        val tm = getSystemService(Context.TELECOM_SERVICE) as android.telecom.TelecomManager
+                        if (checkSelfPermission(android.Manifest.permission.ANSWER_PHONE_CALLS) !=
+                            android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(arrayOf(android.Manifest.permission.ANSWER_PHONE_CALLS), 9203)
+                            result.success(false)
+                        } else if (call.method == "answerCall") {
+                            @Suppress("DEPRECATION") tm.acceptRingingCall()
+                            result.success(true)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            result.success(if (Build.VERSION.SDK_INT >= 28) tm.endCall() else false)
+                        }
+                    }
+                    "shareToWhatsApp" -> {
+                        val bytes = call.argument<ByteArray>("bytes")
+                        val pkg = call.argument<String>("package") ?: "com.whatsapp"
+                        if (bytes == null) { result.success(false) } else {
+                            val dir = File(cacheDir, "stickers").apply { mkdirs() }
+                            dir.listFiles()?.forEach { it.delete() }
+                            val f = File(dir, "cikartma.webp")
+                            f.writeBytes(bytes)
+                            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
+                            val i = Intent(Intent.ACTION_SEND).apply {
+                                type = "image/webp"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                setPackage(pkg)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(i)
+                            result.success(true)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("COMM", e.javaClass.simpleName, null)
+            }
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        captureShare(intent)
+        setupCommChannels(flutterEngine)
 
         // Native Continuous Speech Channel
         val sChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, speechChannelName)

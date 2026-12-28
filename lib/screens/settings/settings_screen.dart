@@ -6,6 +6,7 @@ import '../../services/settings_service.dart';
 import '../../services/telegram_service.dart';
 import '../../widgets/glass_widgets.dart';
 import 'jarvis_settings_screen.dart';
+import '../comm/comm_settings_screen.dart';
 import 'permissions_screen.dart';
 
 /// Next-Generation Liquid Glass Settings Screen.
@@ -258,6 +259,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: const Color(0xFF00E5FF),
                 ),
                 _jarvisCard(),
+                const SizedBox(height: 12),
+                GlassCard(
+                  borderRadius: 22,
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: const Icon(Icons.forum_rounded, color: Color(0xFF00E5FF)),
+                    title: const Text('İletişim ve Kişilik'),
+                    subtitle: const Text('WhatsApp, yazışma tarzın, kişi profilleri, telefon sekreteri, yedek yapay zekâ'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const CommSettingsScreen()),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 22),
 
                 _sectionHeader(
@@ -939,7 +954,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  static const String appVersion = '1.2.1-tr';
+  static const String appVersion = '1.3.0-tr';
   static const String developerName = 'AZRION Studios';
 
   Widget _aboutCard() {

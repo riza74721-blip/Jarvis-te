@@ -19,13 +19,29 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
 - 1.2.1: Google'ın kapattığı Gemini modeli (gemini-2.0-flash) yerine kendini güncelleyen "gemini-flash-latest" kullanılıyor.
   Eski model kayıtlıysa açılışta otomatik değişir. Bir model ileride kapanırsa uygulama Google'ın güncel listesinden
   çalışan bir Flash modeli seçip tekrar dener. Hatalar artık ham JSON değil, kısa Türkçe mesaj olarak görünür.
+- 1.3.0: JARVIS CORE ve iletişim.
+  - Tek JARVIS: WhatsApp, ekran takibi, telefon sekreteri gibi yetenekler arka planda modül; mod seçmek gerekmez.
+    Ayarlar > İletişim ve Kişilik > JARVIS CORE modülleri listesinde her modülün gerçek durumu yazar (çalışıyor / kısmen / henüz yok).
+  - Bir modül hata verirse uygulama kapanmaz. İsteğe bağlı yedek yapay zekâ sağlayıcısı (kendi anahtarınla).
+  - WhatsApp: "Kerem'e mesaj at", "Kerem'e müsait misin diye sor", "Kerem ile sohbeti aç", "Kerem'in son mesajını oku",
+    "Kerem'e benim tarzımda cevap hazırla", "Son konuşmayı özetle", "Kerem ile konuşmayı devral", "Konuşmayı bana geri ver".
+    Kişi rehberden bulunur, aynı adda birden fazla kişi varsa sorulur, sohbet numarayla açılır, başlık doğrulanır,
+    mesaj kutuya yazılır ve yalnızca "evet / gönder" deyince gönderilir. Gönderildi demeden önce giden balon kontrol edilir.
+  - Yazışma tarzı: WhatsApp dışa aktarımı (TXT, ZIP, JSON ya da yapıştırma) içe aktarılır; yalnızca senin mesajlarından
+    öğrenilir, kişi başına ayrı profil, kaydırıcılar, geri bildirim düğmeleri, test konuşması. Arşiv telefonda şifreli.
+  - Otomatik yanıt varsayılan kapalı; yalnızca izin verdiğin kişilere, JARVIS olarak ve sen yazınca durur.
+  - CANLI İLETİŞİM ekranı, telefon sekreteri (duyuru + "aç / reddet"), JARVIS LIVE ekran farkındalığı (varsayılan kapalı,
+    "Sus biraz" → "Pekâlâ.").
 
 ## Bilinen sınırlar
 - Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;
   bu sorun bu uygulamada da çıkabilir. Çıkarsa yazarak kullanım tamamen çalışır.
 - Tarih biçimi bazı listelerde İngilizce ay adıyla görünebilir (intl Türkçe tarih verisi yüklü değil).
 - Örnek profil verileri (ör. form doldurmadaki demo isim) orijinaldeki gibi duruyor.
-- Telefonda test edilmedi. Kod hatasız derleniyor (flutter analyze: 0 hata), 70/70 test geçiyor.
+- Android, uygulamaların arama içinde konuşmasına ve arayanı dinlemesine izin vermez: sekreter yalnızca duyurur, açar ya da reddeder.
+- WhatsApp ekran düzeni güncellemeyle değişirse sohbet doğrulaması başarısız olabilir; o zaman mesaj gönderilmez, söylenir.
+- Bildirimden hızlı cevap yalnızca bildirim duruyorsa çalışır.
+- Telefonda test edilmedi. Sonuçlar bulut derlemesindeki testlerden.
 
 ## Derleme
 GitHub Actions ile: .github/workflows/build-apk.yml hazır. Depoya yüklenince APK hem "Actions > JARVIS-TR-apk" altında hem de "Releases" sayfasında çıkar. Flutter 3.50.4 için Gradle 9.3.1 ve Android Gradle Plugin 9.1.1 ayarlandı.

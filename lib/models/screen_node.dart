@@ -17,6 +17,10 @@ class ScreenNode {
   final int bottom;
   final int centerX;
   final int centerY;
+  /// Düğümün ait olduğu uygulama paketi (ör. com.whatsapp).
+  final String packageName;
+  /// Şifre alanı mı (JARVIS LIVE bu ekranları analiz etmez).
+  final bool isPassword;
 
   const ScreenNode({
     required this.index,
@@ -35,6 +39,8 @@ class ScreenNode {
     required this.bottom,
     required this.centerX,
     required this.centerY,
+    this.packageName = '',
+    this.isPassword = false,
   });
 
   factory ScreenNode.fromMap(Map<dynamic, dynamic> map) {
@@ -58,6 +64,8 @@ class ScreenNode {
       bottom: asInt(map['bottom']),
       centerX: asInt(map['centerX']),
       centerY: asInt(map['centerY']),
+      packageName: asStr(map['packageName']),
+      isPassword: asBool(map['isPassword']),
     );
   }
 

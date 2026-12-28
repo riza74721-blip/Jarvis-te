@@ -116,6 +116,19 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Yedek yapay zekâ sağlayıcısı (JARVIS CORE, Madde 93): ana sağlayıcı
+  // ağ hatası, 429 ya da 5xx verirse kullanılır. Boşsa yedek yoktur.
+  String get backupBaseUrl => _prefs?.getString('ai_backup_base_url') ?? '';
+  String get backupApiKey => _prefs?.getString('ai_backup_api_key') ?? '';
+  String get backupModel => _prefs?.getString('ai_backup_model') ?? '';
+  bool get hasBackupProvider => backupBaseUrl.isNotEmpty && backupModel.isNotEmpty;
+  Future<void> setBackupProvider({required String baseUrl, required String apiKey, required String model}) async {
+    await _prefs?.setString('ai_backup_base_url', baseUrl.trim());
+    await _prefs?.setString('ai_backup_api_key', apiKey.trim());
+    await _prefs?.setString('ai_backup_model', model.trim());
+    notifyListeners();
+  }
+
   String get apiKey => _prefs?.getString('ai_api_key') ?? '';
   Future<void> setApiKey(String value) async {
     await _prefs?.setString('ai_api_key', value.trim());

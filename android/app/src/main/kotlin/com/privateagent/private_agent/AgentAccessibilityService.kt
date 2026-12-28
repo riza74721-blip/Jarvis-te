@@ -67,7 +67,46 @@ class AgentAccessibilityService : AccessibilityService() {
 
     fun getMacroRecordingStatus(): Boolean = isRecordingMacro
 
+    private var lastScreenEmit = 0L
+    private var lastScreenPkg = ""
+
+    /** İletişim ve LIVE olayları: makro kaydından bağımsız. İçerik günlüğe yazılmaz. */
+    private fun commEvents(event: AccessibilityEvent) {
+        val pkg = event.packageName?.toString() ?: return
+        if (pkg == packageName) return
+        val now = System.currentTimeMillis()
+        if (pkg == "com.whatsapp" || pkg == "com.whatsapp.w4b") {
+            if (now > CommBridge.suppressOwnerEventsUntil) {
+                val id = event.source?.viewIdResourceName ?: ""
+                if (event.eventType == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED && id.endsWith(":id/entry")) {
+                    CommBridge.emit("waOwnerTyping", mapOf("package" to pkg))
+                } else if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED && id.endsWith(":id/send")) {
+                    CommBridge.emit("waOwnerSent", mapOf("package" to pkg))
+                }
+            }
+        }
+        if (CommBridge.liveEnabled && CommBridge.screenOn &&
+            (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)) {
+            if (pkg in CommBridge.excludedPackages) return
+            val changedApp = pkg != lastScreenPkg
+            // Uygulama değişince hemen, içerik değişince en fazla 4 sn'de bir.
+            if (changedApp || now - lastScreenEmit > 4000) {
+                lastScreenEmit = now
+                lastScreenPkg = pkg
+                CommBridge.emit("screen", mapOf(
+                    "package" to pkg,
+                    "appChanged" to changedApp,
+                    "windowChange" to (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
+                ))
+            }
+        }
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event != null) {
+            try { commEvents(event) } catch (_: Exception) {}
+        }
         if (!isRecordingMacro || event == null) return
         val pkg = event.packageName?.toString() ?: ""
         if (pkg == packageName) return // Ignore self-interactions inside PrivateAgent
@@ -237,7 +276,9 @@ class AgentAccessibilityService : AccessibilityService() {
                     "right" to rect.right,
                     "bottom" to rect.bottom,
                     "centerX" to rect.centerX(),
-                    "centerY" to rect.centerY()
+                    "centerY" to rect.centerY(),
+                    "packageName" to (node.packageName?.toString() ?: ""),
+                    "isPassword" to node.isPassword
                 )
             )
             index++

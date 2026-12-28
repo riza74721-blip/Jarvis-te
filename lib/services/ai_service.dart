@@ -1005,6 +1005,10 @@ Bu modda ekrana doğrudan dokunamazsın. Kullanıcı cihazda fiziksel bir işlem
     return _postChatCompletion(messages, settings);
   }
 
+  /// Ham mesaj listesiyle tek istek (iletişim motoru kendi istemini kurar).
+  Future<String> chatMessages(List<Map<String, String>> messages) =>
+      _postChatCompletion(messages, SettingsService.instance);
+
   /// Direct prompt generation utility for autonomous subsystem modules.
   Future<String> generateResponse(String prompt) async {
     return chat(message: prompt);
@@ -1610,7 +1614,61 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
   }
 
   /// Shared request/response plumbing for [complete], [chat], and [completeMultimodal].
+  /// Son cevabı hangi sağlayıcının verdiği ('ana' / 'yedek').
+  String lastProviderUsed = 'ana';
+
+  /// Ana sağlayıcı; ağ hatası, 429 ya da 5xx olursa yedek sağlayıcı.
+  /// Kişilik ve hafıza mesajların içinde olduğu için sağlayıcı değişince korunur.
   Future<String> _postChatCompletion(
+    List<Map<String, dynamic>> messages,
+    SettingsService settings, {
+    bool modelRetried = false,
+  }) async {
+    try {
+      final r = await _postChatCompletionPrimary(messages, settings, modelRetried: modelRetried);
+      lastProviderUsed = 'ana';
+      return r;
+    } on AiException catch (e) {
+      final transient = e.statusCode == null || e.statusCode == 429 || (e.statusCode ?? 0) >= 500 ||
+          e.statusCode == 401 || e.statusCode == 403;
+      if (!transient || !settings.hasBackupProvider) rethrow;
+      final r = await _postBackup(messages, settings);
+      lastProviderUsed = 'yedek';
+      return r;
+    }
+  }
+
+  Future<String> _postBackup(List<Map<String, dynamic>> messages, SettingsService settings) async {
+    final base = settings.backupBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    http.Response res;
+    try {
+      res = await _client
+          .post(Uri.parse('$base/chat/completions'),
+              headers: {
+                'Content-Type': 'application/json',
+                if (settings.backupApiKey.isNotEmpty) 'Authorization': 'Bearer ${settings.backupApiKey}',
+              },
+              body: jsonEncode({
+                'model': settings.backupModel,
+                'messages': messages,
+                'max_tokens': settings.maxTokens,
+                'temperature': settings.temperature,
+                'stream': false,
+              }))
+          .timeout(const Duration(seconds: 60));
+    } catch (e) {
+      throw const AiException('Ana ve yedek sağlayıcıya ulaşılamadı.');
+    }
+    if (res.statusCode != 200) {
+      throw AiException('Yedek sağlayıcı hata verdi.', statusCode: res.statusCode);
+    }
+    final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+    final content = decoded['choices']?[0]?['message']?['content'];
+    if (content is String && content.trim().isNotEmpty) return content;
+    throw const AiException('Yedek sağlayıcının cevabı boş.');
+  }
+
+  Future<String> _postChatCompletionPrimary(
     List<Map<String, dynamic>> messages,
     SettingsService settings, {
     bool modelRetried = false,
@@ -1670,7 +1728,7 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
       if (!modelRetried &&
           _isModelGoneError(res.statusCode, res.body) &&
           await _switchToAvailableGeminiModel(settings)) {
-        return _postChatCompletion(messages, settings, modelRetried: true);
+        return _postChatCompletionPrimary(messages, settings, modelRetried: true);
       }
       final snippet = res.body.length > 300
           ? '${res.body.substring(0, 300)}…'

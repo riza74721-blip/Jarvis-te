@@ -46,6 +46,7 @@
     <!-- App Usage Stats (Most Used Apps / Screen Time) -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
 
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <application
         android:label="JARVIS"
         android:name="${applicationName}"
@@ -72,6 +73,19 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- WhatsApp sohbet dışa aktarımını JARVIS'e paylaşma -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
         <!-- PrivateAgent accessibility service: reads screen hierarchy and
@@ -109,6 +123,24 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Telefon sekreteri: arayanı duyurur, aramayı engellemez -->
+        <service
+            android:name=".CallSecretaryService"
+            android:permission="android.permission.BIND_SCREENING_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
+        <!-- JARVIS LIVE bildirim düğmeleri -->
+        <receiver android:name=".LiveControlReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.privateagent.LIVE_STOP" />
+                <action android:name="com.privateagent.LIVE_PAUSE30" />
+            </intent-filter>
+        </receiver>
 
         <!-- FileProvider for Jarvis Eye camera snapshot captures -->
         <provider

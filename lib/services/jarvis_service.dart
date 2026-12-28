@@ -57,6 +57,8 @@ import 'todo_service.dart';
 import 'vision_perception_service.dart';
 import 'voice_service.dart';
 import 'workflow_service.dart';
+import '../comm/comm_service.dart';
+import '../core/jarvis_core.dart';
 
 /// Active operational phase of JARVIS.
 enum JarvisPhase {
@@ -159,6 +161,14 @@ class JarvisService extends ChangeNotifier {
     TodoService.instance.init();
     NotesKnowledgeService.instance.init();
     MacroRecorderService.instance.init();
+    // JARVIS CORE iletişim + LIVE modülü (çökerse uygulama devam eder).
+    CommService.instance.speakPrivately = (t) async {
+      _lastJarvisSpeech = t;
+      notifyListeners();
+      await _voice.speak(t);
+    };
+    CommService.instance.stopSpeaking = () => _voice.stopSpeaking();
+    unawaited(JarvisCore.instance.run('comm', () => CommService.instance.init()));
     unawaited(ProactiveAgentService.instance.evaluateProactiveNeeds());
     ProactiveAgentService.instance.startProactiveMonitor();
 
@@ -860,6 +870,25 @@ class JarvisService extends ChangeNotifier {
         lower.contains('gorevi durdur') ||
         lower.contains('gorevi iptal')) {
       await abortTask();
+      return;
+    }
+
+    // 1b. JARVIS CORE iletişim / LIVE / çağrı yeteneği. WhatsApp komutları,
+    // onay bekleyen gönderimler, "Sus biraz", "Şu an ne görüyorsun?" burada.
+    final commReply = await JarvisCore.instance.run(
+        'comm', () => CommService.instance.handle(trimmed),
+        timeout: const Duration(seconds: 90));
+    if (commReply != null && commReply.trim().isNotEmpty) {
+      _lastJarvisSpeech = commReply;
+      _phase = JarvisPhase.speaking;
+      _statusMessage = 'İLETİŞİM';
+      notifyListeners();
+      await _voice.speak(commReply);
+      if (commReply.trim() == 'Pekâlâ.') {
+        _standDown();
+      } else {
+        await _startFollowUpListening();
+      }
       return;
     }
 
@@ -3093,20 +3122,20 @@ Sonsuz yolun hâkimi olur.
           notifyListeners();
           await _voice.speak(smsReply);
         } else {
+          // Eski hata: alıcı boş bırakılıyor ve cevap beklenmeden WhatsApp
+          // açılıyordu. Artık taslak hazırlanır, alıcı sorulur ve gönderim
+          // yalnızca açık onayla, doğrulanmış sohbette yapılır.
           final draftText = await MessageDraftingService.instance.draftMessageContent(prompt: trimmed);
-          final reply = 'Sizin için şu mesaj taslağını hazırladım efendim: "$draftText". Göndermemi ister misiniz?';
+          final viaComm = await JarvisCore.instance.run(
+              'comm', () => CommService.instance.askRecipientFor(draftText));
+          final reply = viaComm ??
+              'Şu taslağı hazırladım: "$draftText". Kime göndermemi istediğini söylersen sohbeti açıp göstereyim.';
           _lastJarvisSpeech = reply;
           _phase = JarvisPhase.speaking;
           _statusMessage = 'MESAJ TASLAĞI HAZIR';
           notifyListeners();
           await _voice.speak(reply);
-          await MessageDraftingService.instance.dispatchDraft(
-            MessageDraft(
-              channel: trimmed.toLowerCase().contains('whatsapp') ? MessageChannel.whatsapp : MessageChannel.sms,
-              recipient: '',
-              body: draftText,
-            ),
-          );
+          await _startFollowUpListening();
         }
         break;
 

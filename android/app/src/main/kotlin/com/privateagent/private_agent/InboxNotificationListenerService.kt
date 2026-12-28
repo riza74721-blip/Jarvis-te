@@ -61,6 +61,40 @@ class InboxNotificationListenerService : NotificationListenerService() {
 
         if (title.isBlank() && text.isBlank()) return
 
+        // WhatsApp: cevap eylemini sakla, olayı Dart'a ilet (içerik günlüğe yazılmaz).
+        if (pkg == "com.whatsapp" || pkg == "com.whatsapp.w4b") {
+            val n = sbn.notification
+            val isSummary = (n.flags and Notification.FLAG_GROUP_SUMMARY) != 0
+            if (!isSummary) {
+                val isGroup = extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)
+                val convTitle = extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()
+                val chat = convTitle ?: title
+                var sender = title
+                var body = text
+                val msgs = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
+                if (msgs != null && msgs.isNotEmpty()) {
+                    val last = msgs.last() as? android.os.Bundle
+                    if (last != null) {
+                        body = last.getCharSequence("text")?.toString() ?: body
+                        sender = last.getCharSequence("sender")?.toString() ?: sender
+                    }
+                }
+                val key = "$pkg|$chat"
+                n.actions?.firstOrNull { a -> a.remoteInputs?.isNotEmpty() == true }?.let {
+                    CommBridge.replyActions[key] = it
+                }
+                CommBridge.emit("waIncoming", mapOf(
+                    "package" to pkg,
+                    "chat" to chat,
+                    "sender" to sender,
+                    "text" to body,
+                    "isGroup" to isGroup,
+                    "canReply" to CommBridge.replyActions.containsKey(key),
+                    "key" to key
+                ))
+            }
+        }
+
         val item = mapOf(
             "package" to pkg,
             "title" to title,

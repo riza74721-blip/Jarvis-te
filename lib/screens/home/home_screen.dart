@@ -14,6 +14,7 @@ import '../../services/task_executor.dart';
 import '../../services/todo_service.dart';
 import '../../services/voice_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/live_panel.dart';
 import '../../widgets/brain_dump_dialog.dart';
 import '../../widgets/chat_bubble.dart';
 import '../../widgets/glass_widgets.dart';
@@ -283,6 +284,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (_mode != AppMode.jarvis &&
               ProactiveAgentService.instance.currentSuggestion != null)
             _agentProactiveBanner(theme),
+          if (_mode == AppMode.jarvis) const LivePanel(),
           Expanded(
             child: _mode == AppMode.jarvis
                 ? const JarvisHudWidget()
