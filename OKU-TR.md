@@ -6,7 +6,7 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
 ## Neler değişti
 - "Seni kim yaptı?" diye sorulunca JARVIS "Beni Rıza yaptı" der. Ayarlar > Hakkında: JARVIS · AZRION Studios · Yapımcı: Rıza.
 - Tüm ekranlar, menüler, ayarlar, ilk kurulum, bildirimler ve HUD yazıları Türkçe.
-- JARVIS'in sesli cevapları ve yapay zekâ talimatları Türkçe: model her zaman doğal Türkçe cevap verir, "sir" yerine "efendim" der.
+- JARVIS'in sesli cevapları ve yapay zekâ talimatları Türkçe: model her zaman doğal Türkçe cevap verir; "efendim"i seyrek kullanır (1.4.0).
 - Sesli komutlar Türkçe de çalışır (İngilizceler de duruyor): "Cervis WhatsApp'ı aç", "annemi ara", "feneri aç",
   "sesi kıs", "sessize al", "ekran görüntüsü al", "yarın saat 5'te toplantıyı hatırlat", "yapılacaklara yumurta ekle",
   "not al ...", "kendini geliştir", "her zaman dinle", "günaydın", "ders modu", "uyku modu" gibi.
@@ -32,6 +32,20 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
   - Otomatik yanıt varsayılan kapalı; yalnızca izin verdiğin kişilere, JARVIS olarak ve sen yazınca durur.
   - CANLI İLETİŞİM ekranı, telefon sekreteri (duyuru + "aç / reddet"), JARVIS LIVE ekran farkındalığı (varsayılan kapalı,
     "Sus biraz" → "Pekâlâ.").
+- 1.4.0: Aşama 1 (beyin, hafıza, kişilik, kararlılık).
+  - DEEP MEMORY: 10 katman (anlık, kısa süreli, uzun süreli, tercihler, kişiler, projeler, iş, kararlar, yetenekler,
+    yarım kalanlar). Her kayıtta kaynak, tarih ve güven düzeyi (sen söyledin / gözlem / tahmin). Çelişen bilgi işaretlenir.
+    Telefonda şifreli saklanır. Ayarlar > Hafıza: ara, düzelt, sil, katman sil, hepsini sil. Sesle: "şunu hatırla …",
+    "… unut", "hafızanda ne var", "… hakkında ne konuşmuştuk". Anlamsal arama isteğe bağlı (Gemini, varsayılan kapalı).
+  - Yetki: 3 seviye. Seviye 2 izinlerini yalnızca sen açarsın; para, satın alma, kalıcı silme gibi seviye 3 işler
+    her seferinde onay ister. "Her şeyi durdur" komutu ve düğmesi: görevler, otomatik cevaplar, canlı takip, kendiliğinden
+    uyarılar ve konuşma durur. "Görevlere devam et" ile açılır.
+  - MISSION CONTROL (Ayarlar > Görevler): ekran görevlerinin durumu, adım sayısı, süre, hata; duraklat / devam / iptal.
+    Uygulama kapanırsa görev "yarıda kaldı" olarak görünür. Yapay zekâ istek ve token sayacı (ücret hesaplanmaz).
+  - JARVIS SOUL: kendi değerlendirmesini söyler, yalnızca karşı çıkıldı diye fikir değiştirmez, kısa konuşur,
+    bilinç iddiası yok. Sabit cevaplardaki "efendim" tekrarları kaldırıldı.
+  - Kararlılık: yakalanmayan hatalar uygulamayı kapatmaz, yalnızca hata türü günlüğe yazılır (mesaj içeriği yazılmaz).
+  - Uçuş radarındaki uydurma uçak verisi kaldırıldı: veri alınamazsa bunu söyler.
 
 ## Bilinen sınırlar
 - Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;
@@ -41,7 +55,10 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
 - Android, uygulamaların arama içinde konuşmasına ve arayanı dinlemesine izin vermez: sekreter yalnızca duyurur, açar ya da reddeder.
 - WhatsApp ekran düzeni güncellemeyle değişirse sohbet doğrulaması başarısız olabilir; o zaman mesaj gönderilmez, söylenir.
 - Bildirimden hızlı cevap yalnızca bildirim duruyorsa çalışır.
+- "Her şeyi durdur" uygulama yeniden açılınca sıfırlanır.
+- 24 saat kesintisiz çalışma testi yapılmadı.
 - Telefonda test edilmedi. Sonuçlar bulut derlemesindeki testlerden.
+- Durum takibi için: JARVIS_MASTER_PLAN.md, FEATURE_STATUS.md, DEVELOPMENT_PROGRESS.md, TEST_RESULTS.md, KNOWN_ISSUES.md, NEXT_TASKS.md.
 
 ## Derleme
 GitHub Actions ile: .github/workflows/build-apk.yml hazır. Depoya yüklenince APK hem "Actions > JARVIS-TR-apk" altında hem de "Releases" sayfasında çıkar. Flutter 3.50.4 için Gradle 9.3.1 ve Android Gradle Plugin 9.1.1 ayarlandı.

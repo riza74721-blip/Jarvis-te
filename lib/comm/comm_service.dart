@@ -17,6 +17,7 @@ import 'native_comm.dart';
 import 'reply_engine.dart';
 import 'secure_store.dart';
 import 'whatsapp_controller.dart';
+import '../core/core_services.dart';
 
 /// JARVIS CORE'un iletişim ve LIVE yeteneklerini cihaza bağlayan servis.
 /// Uygulama açılırken bir kez [init] çağrılır.
@@ -90,6 +91,7 @@ class CommService extends ChangeNotifier {
         center.calls.add(CallRecord.fromJson((c as Map).cast<String, dynamic>()));
       }
       center.engine.onChanged = notifyListeners;
+      center.engine.authorityGate = () => !CoreServices.instance.authority.halted;
       _sub = NativeComm.instance.events.listen(_onEvent);
       for (final e in await NativeComm.instance.drainEvents()) {
         await _onEvent(e);

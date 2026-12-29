@@ -59,6 +59,8 @@ import 'voice_service.dart';
 import 'workflow_service.dart';
 import '../comm/comm_service.dart';
 import '../core/jarvis_core.dart';
+import '../core/core_services.dart';
+import '../comm/live_awareness.dart' show LiveCommand;
 
 /// Active operational phase of JARVIS.
 enum JarvisPhase {
@@ -169,8 +171,20 @@ class JarvisService extends ChangeNotifier {
     };
     CommService.instance.stopSpeaking = () => _voice.stopSpeaking();
     unawaited(JarvisCore.instance.run('comm', () => CommService.instance.init()));
+    // Tek komutla durdurma: her modül kendi durdurucusunu bağlar.
+    final authority = CoreServices.instance.authority;
+    authority.registerStopHandler(() => unawaited(_voice.stopSpeaking()));
+    authority.registerStopHandler(() => _executor.cancel());
+    authority.registerStopHandler(() {
+      final comm = CommService.instance;
+      if (!comm.ready) return;
+      unawaited(comm.setAutoReplyMaster(false));
+      unawaited(comm.runLive(LiveCommand.stopAll));
+    });
     unawaited(ProactiveAgentService.instance.evaluateProactiveNeeds());
-    ProactiveAgentService.instance.startProactiveMonitor();
+    if (!authority.halted) ProactiveAgentService.instance.startProactiveMonitor();
+    authority.registerStopHandler(() => ProactiveAgentService.instance.stopProactiveMonitor());
+    CoreServices.instance.resumeHandlers.add(() => ProactiveAgentService.instance.startProactiveMonitor());
 
     _voice.soundLevel.addListener(() {
       _soundLevel = _voice.soundLevel.value;
@@ -858,6 +872,20 @@ class JarvisService extends ChangeNotifier {
     // therefore written without Turkish letters (e.g. 'feneri ac' = "feneri aç").
     final lower = _trFold(trimmed);
     final lowerBare = lower.replaceAll(RegExp(r'[.!?,;:]+$'), '').trim();
+
+    // 0b. JARVIS CORE komutları: tüm görevleri durdur, görev durumu, hafıza.
+    final coreReply = await JarvisCore.instance.run('core', () => CoreServices.instance.handleCommand(trimmed),
+        timeout: const Duration(seconds: 30));
+    if (coreReply != null && coreReply.trim().isNotEmpty) {
+      _lastJarvisSpeech = coreReply;
+      _phase = JarvisPhase.speaking;
+      _statusMessage = 'JARVIS CORE';
+      notifyListeners();
+      await _voice.speak(coreReply);
+      unawaited(CoreServices.instance.onTurn(trimmed, coreReply));
+      await _startFollowUpListening();
+      return;
+    }
 
     // 1. Fast cancel / abort check
     if (lower == 'stop' ||
@@ -2223,6 +2251,7 @@ Sonsuz yolun hâkimi olur.
       _dialogHistory.add({'role': 'assistant', 'content': answer});
       if (_dialogHistory.length > 10) _dialogHistory.removeRange(0, 2);
       unawaited(ConversationalMemoryService.instance.recordTurn(trimmed, answer));
+      unawaited(CoreServices.instance.onTurn(trimmed, answer));
 
       // Immediate hands-free follow-up continuous listening
       await _startFollowUpListening();
@@ -3476,6 +3505,7 @@ Sonsuz yolun hâkimi olur.
 
     // Persist conversation turn and auto-extract user preferences/facts across sessions
     unawaited(ConversationalMemoryService.instance.recordTurn(trimmed, _lastJarvisSpeech));
+    unawaited(CoreServices.instance.onTurn(trimmed, _lastJarvisSpeech));
 
     // Follow-up hands-free continuous listening
     await _startFollowUpListening();

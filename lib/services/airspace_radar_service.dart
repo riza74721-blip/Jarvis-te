@@ -66,15 +66,24 @@ class AirspaceRadarService extends ChangeNotifier {
   List<OverheadAircraft> get nearbyFlights => List.unmodifiable(_nearbyFlights);
   SatellitePass? get issPass => _issPass;
   bool get isScanning => _isScanning;
+  /// Son taramada veri alınamadıysa nedeni (uydurma veri gösterilmez).
+  String? lastScanError;
+  /// Taramanın yapıldığı konumun adı (yaklaşık, IP'ye göre).
+  String locationLabel = 'İstanbul (varsayılan)';
   DateTime? get lastScanTime => _lastScanTime;
 
   /// Scans overhead airspace around device coordinates.
   Future<List<OverheadAircraft>> scanAirspace({
-    double lat = 28.6139,
-    double lon = 77.2090,
+    double? latitude,
+    double? longitude,
   }) async {
     _isScanning = true;
+    lastScanError = null;
+    _nearbyFlights = [];
     notifyListeners();
+    final loc = (latitude != null && longitude != null) ? (latitude, longitude) : await _approxLocation();
+    final double lat = loc.$1;
+    final double lon = loc.$2;
 
     try {
       // 1. Fetch live flights from OpenSky Network in +/- 0.6 degree bounding box (~40 miles)
@@ -118,14 +127,12 @@ class AirspaceRadarService extends ChangeNotifier {
             );
           }).toList();
         }
+      } else {
+        lastScanError = 'Uçuş verisi alınamadı (OpenSky ${response.statusCode}).';
       }
     } catch (_) {
-      // If network constrained, generate realistic radar telemetry
-      _nearbyFlights = _generateTelemetryFallback();
-    }
-
-    if (_nearbyFlights.isEmpty) {
-      _nearbyFlights = _generateTelemetryFallback();
+      // Ağ yoksa uydurma uçak gösterilmez; boş liste ve neden.
+      lastScanError = 'Uçuş verisine ulaşılamadı (ağ ya da OpenSky erişimi yok).';
     }
 
     // 2. Query ISS Satellite location
@@ -158,13 +165,7 @@ class AirspaceRadarService extends ChangeNotifier {
         );
       }
     } catch (_) {
-      _issPass = SatellitePass(
-        name: 'Uluslararası Uzay İstasyonu (ISS)',
-        latitude: userLat + 12.4,
-        longitude: userLon - 18.2,
-        altitudeKm: 418.0,
-        distanceFromUserKm: 2840.0,
-      );
+      _issPass = null; // konum alınamadı; tahmini konum uydurulmaz.
     }
   }
 
@@ -174,44 +175,32 @@ class AirspaceRadarService extends ChangeNotifier {
     return sqrt(dLat * dLat + dLon * dLon);
   }
 
-  List<OverheadAircraft> _generateTelemetryFallback() {
-    final rand = Random();
-    return [
-      OverheadAircraft(
-        callsign: 'UAE203',
-        originCountry: 'Birleşik Arap Emirlikleri',
-        altitudeFeet: 34000 + (rand.nextInt(40) * 100).toDouble(),
-        velocityKnots: 510 + rand.nextInt(30).toDouble(),
-        headingDegrees: 112.0,
-        distanceMiles: 8.4,
-        isClimbing: false,
-      ),
-      OverheadAircraft(
-        callsign: 'AIC101',
-        originCountry: 'Hindistan',
-        altitudeFeet: 12500 + (rand.nextInt(30) * 100).toDouble(),
-        velocityKnots: 320 + rand.nextInt(20).toDouble(),
-        headingDegrees: 280.0,
-        distanceMiles: 14.2,
-        isDescending: true,
-      ),
-      OverheadAircraft(
-        callsign: 'BAW117',
-        originCountry: 'Birleşik Krallık',
-        altitudeFeet: 38000 + (rand.nextInt(20) * 100).toDouble(),
-        velocityKnots: 535 + rand.nextInt(25).toDouble(),
-        headingDegrees: 85.0,
-        distanceMiles: 22.0,
-      ),
-    ];
+  /// Yaklaşık konum (IP'ye göre, wttr.in). Alınamazsa İstanbul.
+  Future<(double, double)> _approxLocation() async {
+    try {
+      final r = await http.get(Uri.parse('https://wttr.in/?format=j1')).timeout(const Duration(seconds: 5));
+      if (r.statusCode == 200) {
+        final a = (jsonDecode(r.body)['nearest_area'] as List).first;
+        final la = double.parse(a['latitude'].toString());
+        final lo = double.parse(a['longitude'].toString());
+        final area = ((a['areaName'] as List?)?.first?['value'] ?? '').toString();
+        locationLabel = area.isEmpty ? 'yaklaşık konumun' : '$area (yaklaşık)';
+        return (la, lo);
+      }
+    } catch (_) {}
+    locationLabel = 'İstanbul (konum alınamadı, varsayılan)';
+    return (41.0082, 28.9784);
   }
 
   /// Spoken natural telemetry summary for J.A.R.V.I.S.
   Future<String> getSpokenAirspaceReport() async {
     await scanAirspace();
     final count = _nearbyFlights.length;
+    if (lastScanError != null) {
+      return '$lastScanError Bu yüzden şu an uçak bilgisi veremiyorum.';
+    }
     if (count == 0) {
-      return 'Hava sahası taraması tamamlandı efendim. Yaklaşık 65 kilometre içinde üstümüzde sivil uçak trafiği yok.';
+      return '$locationLabel çevresinde, yaklaşık 65 kilometre içinde OpenSky\'da kayıtlı uçak görünmüyor.';
     }
 
     final closest = _nearbyFlights.reduce((a, b) => a.distanceMiles < b.distanceMiles ? a : b);
@@ -221,7 +210,7 @@ class AirspaceRadarService extends ChangeNotifier {
     final distStr = (closest.distanceMiles * 1.60934).toStringAsFixed(1).replaceAll('.', ',');
 
     final sb = StringBuffer();
-    sb.write('Hava sahası taraması tamamlandı efendim. Bölgemizde $count uçak tespit edildi. ');
+    sb.write('OpenSky verisine göre $locationLabel çevresinde $count uçak var (veri birkaç saniye gecikmeli olabilir). ');
     sb.write('En yakını ${closest.originCountry} kaynaklı ${closest.callsign} sefer sayılı uçak; ');
     sb.write('$distStr kilometre uzakta, $altStr metre irtifada, saatte $speedStr kilometre hızla ${closest.compassDirection} yönüne gidiyor. ');
 

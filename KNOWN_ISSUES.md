@@ -1,0 +1,16 @@
+# Bilinen Sorunlar
+
+- **Telefonda test yok.** Bütün sonuçlar bulut derlemesindeki otomatik testlerden.
+- **İmza:** Her GitHub derlemesi farklı bir geçici anahtarla imzalanıyor. Yeni sürüm eskisinin üzerine kurulamıyor;
+  eskisini kaldırmak gerekiyor. Çözüm: kalıcı imza anahtarı (anahtar herkese açık depoya konmaz, GitHub gizli ayarlarına eklenir).
+- **Code Black ekranı:** orijinal koddan gelen sahte "sistem çöktü" görüntüsü ve sahte günlükler gösteriyor. Gerçek bir güvenlik
+  işlevi yok; yanıltıcı. Aşama 7'de kaldırılacak ya da gerçek bir kilitle değiştirilecek.
+- **Hava hareketi (air gesture):** yazılım düğmeleriyle benzetim; gerçek yakınlık sensörü kontrolü değil. Aşama 7'de gözden geçirilecek.
+- **Konuşma tanıma:** Google tanıyıcıya bağlı; bazı telefonlarda Türkçe "hata 7".
+- **"Her şeyi durdur"** uygulama yeniden açılınca sıfırlanır (kendiliğinden uyarılar yeniden başlar).
+- **Kullanım sayacı** yalnızca bu telefondan yapılan istekleri sayar; token sayısını sağlayıcı bildirmezse yalnızca istek sayılır; ücret hesaplamaz.
+- **Anlamsal hafıza araması** yalnızca Gemini sağlayıcısıyla ve açıkça açılınca çalışır; her kayıt ve arama bir istek harcar.
+- **Telefon sekreteri** arama içinde konuşamaz (Android kısıtı).
+- **Tarih biçimi** bazı listelerde İngilizce ay adıyla görünebilir.
+- **İki JARVIS aynı telefonda** (com.riza.jarvis da kuruluysa) ikisinin otomatik cevabı açıksa aynı mesaja iki cevap gidebilir.
+- 24 saat kesintisiz çalışma testi yapılmadı.

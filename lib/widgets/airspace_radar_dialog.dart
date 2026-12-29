@@ -193,6 +193,15 @@ class _AirspaceRadarDialogState extends State<AirspaceRadarDialog>
                   const SizedBox(height: 10),
 
                   // Aircraft List
+                  if (!_service.isScanning && flights.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        _service.lastScanError ?? '${_service.locationLabel} çevresinde kayıtlı uçak görünmüyor.',
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   Expanded(
                     child: ListView.builder(
                       itemCount: flights.length,

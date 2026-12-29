@@ -7,6 +7,7 @@ import '../../services/telegram_service.dart';
 import '../../widgets/glass_widgets.dart';
 import 'jarvis_settings_screen.dart';
 import '../comm/comm_settings_screen.dart';
+import '../core/core_screens.dart';
 import 'permissions_screen.dart';
 
 /// Next-Generation Liquid Glass Settings Screen.
@@ -273,6 +274,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
+                for (final e in <(IconData, String, String, Widget Function())>[
+                  (Icons.memory_rounded, 'Hafıza', 'Ne hatırladığını gör, ara, düzelt, sil', () => const MemoryScreen()),
+                  (Icons.task_alt_rounded, 'Görevler', 'Çalışan ve biten görevler, kullanım, hata günlüğü', () => const MissionsScreen()),
+                  (Icons.admin_panel_settings_rounded, 'Yetki ve güvenlik', '3 seviye izin, her şeyi durdur, sahibin adı', () => const AuthorityScreen()),
+                ]) ...[
+                  GlassCard(
+                    borderRadius: 22,
+                    padding: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: Icon(e.$1, color: const Color(0xFF00E5FF)),
+                      title: Text(e.$2),
+                      subtitle: Text(e.$3),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => e.$4())),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 const SizedBox(height: 22),
 
                 _sectionHeader(
@@ -954,7 +974,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  static const String appVersion = '1.3.0-tr';
+  static const String appVersion = '1.4.0-tr';
   static const String developerName = 'AZRION Studios';
 
   Widget _aboutCard() {

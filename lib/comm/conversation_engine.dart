@@ -98,6 +98,9 @@ class ConversationEngine {
   int maxUnanswered;
   void Function()? onChanged;
 
+  /// Merkezî yetki kapısı (tüm görevler durdurulduysa false döner).
+  bool Function()? authorityGate;
+
   final Map<String, Conversation> conversations = {};
   String? focusedKey;
 
@@ -169,6 +172,7 @@ class ConversationEngine {
 
   bool _autoAllowed(Conversation c, ContactProfile cp) {
     if (!autoReplyMaster || !cp.autoReplyAllowed || !c.autoActive) return false;
+    if (authorityGate != null && !authorityGate!()) return false;
     if (c.unansweredOutgoing >= maxUnanswered) return false;
     final hourAgo = now().subtract(const Duration(hours: 1));
     c.autoSentTimes.removeWhere((t) => t.isBefore(hourAgo));

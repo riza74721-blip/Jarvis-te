@@ -18,6 +18,8 @@ import 'settings_service.dart';
 import 'skill_memory_service.dart';
 import 'system_control_service.dart';
 import 'voice_service.dart';
+import '../core/core_services.dart';
+import '../core/mission_control.dart';
 
 enum ExecutorState { idle, running, paused }
 
@@ -271,6 +273,48 @@ class TaskExecutor extends ChangeNotifier {
   /// Executes [goal]. When [telegramChatId] is set, completion (with a
   /// screenshot) is reported back through [onTaskFinished].
   Future<TaskStatus> executeTask(String goal, {String? telegramChatId}) async {
+    // MISSION CONTROL: görev kaydı (başlangıç, adım, sonuç; yeniden açılışta korunur).
+    final core = CoreServices.instance;
+    if (core.ready && core.authority.halted) {
+      _log(ChatMessage.error('Tüm görevler durduruldu. Yeniden açmak için "görevlere devam et" de.'));
+      return TaskStatus.failed;
+    }
+    Mission? mission;
+    if (core.ready && !isBusy) {
+      try {
+        mission = await core.missions.start(goal, 'ekran_gorevi',
+            handler: MissionHandler(onPause: (_) => pause(), onResume: (_) => resume(), onCancel: (_) => cancel()));
+      } catch (_) {}
+    }
+    var lastStep = -1;
+    void onStep() {
+      if (mission != null && step != lastStep) {
+        lastStep = step;
+        unawaited(core.missions.step(mission.id, done: step));
+      }
+    }
+    addListener(onStep);
+    TaskStatus result = TaskStatus.failed;
+    try {
+      result = await _executeTaskInner(goal, telegramChatId: telegramChatId);
+      return result;
+    } catch (e) {
+      if (mission != null) unawaited(core.missions.error(mission.id, e.runtimeType.toString()));
+      rethrow;
+    } finally {
+      removeListener(onStep);
+      if (mission != null) {
+        if (result == TaskStatus.cancelled) {
+          unawaited(core.missions.cancel(mission.id));
+        } else {
+          unawaited(core.missions.finish(mission.id,
+              success: result == TaskStatus.success, result: result == TaskStatus.success ? '$step adımda tamamlandı' : 'Tamamlanamadı'));
+        }
+      }
+    }
+  }
+
+  Future<TaskStatus> _executeTaskInner(String goal, {String? telegramChatId}) async {
     if (isBusy) {
       _log(ChatMessage.error('Şu anda başka bir görev çalışıyor.'));
       return TaskStatus.failed;

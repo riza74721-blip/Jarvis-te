@@ -1,0 +1,22 @@
+# Test Sonuçları
+
+Testler bulutta çalışır; gerçek kişilere mesaj gitmez (sahte WhatsApp ve sahte depolarla).
+**Telefonda deneme sonuçları henüz yok.**
+
+## 1.4.0 (29.12.2026)
+- `dart analyze`: 0 hata (yalnızca eski koddan kalan uyarılar).
+- `flutter test`: **116 / 116 geçti** (93 eski + 23 yeni). Aynı testler GitHub Actions derlemesinde de çalışır;
+  derleme ancak hepsi geçerse APK üretir.
+- Yeni testler (test/core/core_test.dart):
+  - Hafıza: kaynak/tarih/güven ile saklama ve yeniden yükleme, tekrar sayımı, çelişki tespiti ve çözümü,
+    kısa süreli kayıtların süresi, düzeltme/silme/unutma, Türkçe ekli kelimelerle arama, anlamsal aramanın yalnızca
+    gömme servisiyle çalışması, anlık hafızanın dosyaya yazılmaması, konuşmadan yalnızca açık ifadelerin alınması.
+  - Yetki: JARVIS kendi iznini değiştiremez; seviye 3 izinle bile otomatiğe alınamaz; her şeyi durdur (bir durdurucu çökse de
+    diğerleri çalışır); izinlerin kaydı.
+  - Görevler: adım, hata, sonuç; yeniden açılışta "yarıda kaldı"; duraklat/iptal.
+  - Kişilik: istem kuralları, kısa cevap ipucu, itirazda yeni gerekçe kontrolü.
+  - Komutlar: "her şeyi durdur", "görevlere devam et", hafıza komutları, "hatırlat" ile karışmama.
+  - Kararlılık: hata günlüğüne mesaj içeriği yazılmaması, kullanım sayacı, modül haritasının dürüstlüğü.
+
+## 1.3.0
+- `flutter test`: 93 / 93 geçti. GitHub Actions derlemesi başarılı.

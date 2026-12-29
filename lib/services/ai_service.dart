@@ -4,7 +4,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import 'conversational_memory_service.dart';
+import '../core/core_services.dart';
+import '../core/stability.dart' show tokensFromUsage;
 import 'hermes_evolution_service.dart';
 import 'personality_service.dart';
 import 'settings_service.dart';
@@ -57,7 +58,7 @@ bool _isModelGoneError(int status, String body) {
 const String _kTurkishReplyRule = '''
 DİL KURALI (EN ÖNEMLİ KURAL): Kullanıcıya HER ZAMAN doğal, akıcı, konuşma dilinde TÜRKÇE yanıt ver.
 Ekrandaki içerik, arama sonuçları, haberler ya da kullanıcının mesajı hangi dilde olursa olsun yanıtın Türkçe olmalı.
-Yanıtlar sesli okunacağı için kısa ve anlaşılır cümleler kur. "Sir" yerine "efendim" de.
+Yanıtlar sesli okunacağı için kısa ve anlaşılır cümleler kur. "Sir" deme; hitabı seyrek kullan.
 Senden JSON ya da belirli bir makine formatı istenirse formatı, anahtarları ve sabit değerleri aynen koru; yalnızca insanların okuyacağı metin alanlarını Türkçe yaz.
 LANGUAGE RULE (TOP PRIORITY): Always answer the user in natural, fluent, spoken Turkish, regardless of the language of any input or data.''';
 
@@ -142,7 +143,7 @@ class JarvisIntent {
         trw('bu nedir')) {
       return JarvisIntent(
         type: JarvisIntentType.vision,
-        spoken: 'Jarvis Göz optik sensörleri devrede, efendim.',
+        spoken: 'Jarvis Göz optik sensörleri devrede.',
         toolArg: command,
       );
     }
@@ -157,7 +158,7 @@ class JarvisIntent {
         trs('makro')) {
       return JarvisIntent(
         type: JarvisIntentType.macro,
-        spoken: 'Otomatik makro kaydediciyi açıyorum, efendim.',
+        spoken: 'Otomatik makro kaydediciyi açıyorum.',
         toolArg: command,
       );
     }
@@ -177,7 +178,7 @@ class JarvisIntent {
             (trOpenVerb || trAny(['kapat', 'kıs', 'söndür', 'yak', 'azalt'])))) {
       return JarvisIntent(
         type: JarvisIntentType.smartHome,
-        spoken: 'Akıllı ev sistemlerine bağlanıyorum, efendim.',
+        spoken: 'Akıllı ev sistemlerine bağlanıyorum.',
         toolArg: command,
       );
     }
@@ -191,7 +192,7 @@ class JarvisIntent {
         trAny(['trafik', 'yol durumu', 'yolculuk süresi', 'ne zaman çıkmalıyım', 'ne zaman çıkayım', 'ne zaman yola'])) {
       return JarvisIntent(
         type: JarvisIntentType.commute,
-        spoken: 'Trafik durumunu ve yol rotalarını inceliyorum, efendim.',
+        spoken: 'Trafik durumunu ve yol rotalarını inceliyorum.',
         toolArg: command,
       );
     }
@@ -219,8 +220,8 @@ class JarvisIntent {
       return JarvisIntent(
         type: JarvisIntentType.workflow,
         spoken: isDisarm
-            ? 'Nöbetçi Protokolü kapatıldı, efendim. Güvenlik takibi devre dışı.'
-            : 'Nöbetçi Protokolü devrede, efendim. Hareket sensörleri aktif, güvenlik çemberi kuruldu.',
+            ? 'Nöbetçi Protokolü kapatıldı. Güvenlik takibi devre dışı.'
+            : 'Nöbetçi Protokolü devrede. Hareket sensörleri aktif, güvenlik çemberi kuruldu.',
         toolArg: isDisarm ? 'sentry_disarm' : 'sentry_arm',
       );
     }
@@ -240,8 +241,8 @@ class JarvisIntent {
       return JarvisIntent(
         type: JarvisIntentType.airGestures,
         spoken: isOff
-            ? 'Hava hareketi sensörleri kapatıldı, efendim.'
-            : 'Dokunmadan kontrol devrede, efendim. Yakınlık sensörü aktif.',
+            ? 'Hava hareketi sensörleri kapatıldı.'
+            : 'Dokunmadan kontrol devrede. Yakınlık sensörü aktif.',
         toolArg: command,
       );
     }
@@ -256,7 +257,7 @@ class JarvisIntent {
         trAny(['şarj hızı', 'şarj telemetri', 'şarj gücü', 'şarj watt', 'ark reaktör'])) {
       return JarvisIntent(
         type: JarvisIntentType.chargingTelemetry,
-        spoken: 'Ark Reaktörü şarj verilerine bakıyorum, efendim.',
+        spoken: 'Ark Reaktörü şarj verilerine bakıyorum.',
         toolArg: command,
       );
     }
@@ -270,7 +271,7 @@ class JarvisIntent {
         trAny(['çevirmen', 'tercüman', 'canlı çeviri', 'sesli çeviri'])) {
       return JarvisIntent(
         type: JarvisIntentType.polyglotDiplomat,
-        spoken: 'Çok dilli tercüman hazır, efendim.',
+        spoken: 'Çok dilli tercüman hazır.',
         toolArg: command,
       );
     }
@@ -283,7 +284,7 @@ class JarvisIntent {
         trAny(['kod siyah', 'kara kod', 'acil kilit'])) {
       return JarvisIntent(
         type: JarvisIntentType.codeBlack,
-        spoken: 'Code Black yanıltıcı kilit protokolü devreye giriyor, efendim.',
+        spoken: 'Code Black yanıltıcı kilit protokolü devreye giriyor.',
         toolArg: command,
       );
     }
@@ -301,7 +302,7 @@ class JarvisIntent {
           trAny(['gizle', 'kapat', 'durdur']);
       return JarvisIntent(
         type: JarvisIntentType.floatingCopilot,
-        spoken: isOff ? 'Yüzen yardımcı kapatıldı, efendim.' : 'Yüzen holografik yardımcı aktif, efendim.',
+        spoken: isOff ? 'Yüzen yardımcı kapatıldı.' : 'Yüzen holografik yardımcı aktif.',
         toolArg: command,
       );
     }
@@ -317,7 +318,7 @@ class JarvisIntent {
         trAny(['üstümde ne uçuyor', 'tepemde ne uçuyor', 'hava sahası', 'uçak radar', 'iss nerede', 'uydu geçiş'])) {
       return JarvisIntent(
         type: JarvisIntentType.airspaceRadar,
-        spoken: 'Bölgedeki hava sahasını ve uydu takibini tarıyorum, efendim.',
+        spoken: 'Bölgedeki hava sahasını ve uydu takibini tarıyorum.',
         toolArg: command,
       );
     }
@@ -333,7 +334,7 @@ class JarvisIntent {
             trAny(['taslak', 'whatsapp', 'yapılacak', 'hesapla']))) {
       return JarvisIntent(
         type: JarvisIntentType.multiTaskDump,
-        spoken: 'Karışık görev listesini ayrı ayrı işlere bölüyorum, efendim.',
+        spoken: 'Karışık görev listesini ayrı ayrı işlere bölüyorum.',
         toolArg: command,
       );
     }
@@ -350,7 +351,7 @@ class JarvisIntent {
         trAny(['bunu çöz', 'denklemi çöz', 'denklem çöz', 'hesabı böl', 'matematik çöz', 'devreyi analiz', 'optik çözücü'])) {
       return JarvisIntent(
         type: JarvisIntentType.opticalSolver,
-        spoken: 'Gerçek zamanlı optik çözücü aktif, efendim.',
+        spoken: 'Gerçek zamanlı optik çözücü aktif.',
         toolArg: command,
       );
     }
@@ -366,7 +367,7 @@ class JarvisIntent {
         trAny(['ağı denetle', 'ağımı denetle', 'ağ güvenli', 'ağı tara', 'ağımı tara', 'wifi tara', 'wi fi tara', 'wifimde kim', 'wifiye kim', 'ağdaki cihaz', 'port tara'])) {
       return JarvisIntent(
         type: JarvisIntentType.networkAudit,
-        spoken: 'Ağ güvenlik denetimini başlatıyorum, efendim.',
+        spoken: 'Ağ güvenlik denetimini başlatıyorum.',
         toolArg: command,
       );
     }
@@ -397,7 +398,7 @@ class JarvisIntent {
         !trAny(['hikaye', 'masal'])) {
       return const JarvisIntent(
         type: JarvisIntentType.routine,
-        spoken: 'Gece Protokolünü başlatıyorum, efendim.',
+        spoken: 'Gece Protokolünü başlatıyorum.',
         toolArg: 'evening',
       );
     }
@@ -413,7 +414,7 @@ class JarvisIntent {
         trw('hisse')) {
       return JarvisIntent(
         type: JarvisIntentType.finance,
-        spoken: 'Piyasaları ve kripto paraları tarıyorum, efendim.',
+        spoken: 'Piyasaları ve kripto paraları tarıyorum.',
         toolArg: command,
       );
     }
@@ -428,7 +429,7 @@ class JarvisIntent {
         trAny(['maç', 'skor', 'futbol', 'basketbol', 'süper lig', 'kriket'])) {
       return JarvisIntent(
         type: JarvisIntentType.sports,
-        spoken: 'Spor sonuçlarına ve maç programına bakıyorum, efendim.',
+        spoken: 'Spor sonuçlarına ve maç programına bakıyorum.',
         toolArg: command,
       );
     }
@@ -445,7 +446,7 @@ class JarvisIntent {
         trAny(['yapılacak', 'görev ekle', 'görevlerim', 'görevlerimi', 'bekleyen görev', 'görevleri göster', 'görev listem'])) {
       return JarvisIntent(
         type: JarvisIntentType.todo,
-        spoken: 'Görev listenizi açıyorum, efendim.',
+        spoken: 'Görev listenizi açıyorum.',
         toolArg: command,
       );
     }
@@ -460,7 +461,7 @@ class JarvisIntent {
         trAny(['not al', 'not et', 'not yaz', 'notlarım', 'not etmiştim', 'notu kaydet', 'not ekle'])) {
       return JarvisIntent(
         type: JarvisIntentType.notes,
-        spoken: 'Kişisel notlarınızı açıyorum, efendim.',
+        spoken: 'Kişisel notlarınızı açıyorum.',
         toolArg: command,
       );
     }
@@ -475,7 +476,7 @@ class JarvisIntent {
         trAny(['takvim', 'ajanda', 'programım', 'programıma', 'randevu', 'hatırlat', 'anımsat'])) {
       return JarvisIntent(
         type: JarvisIntentType.calendar,
-        spoken: 'Takviminizi ve hatırlatıcılarınızı açıyorum, efendim.',
+        spoken: 'Takviminizi ve hatırlatıcılarınızı açıyorum.',
         toolArg: command,
       );
     }
@@ -490,7 +491,7 @@ class JarvisIntent {
         trAny(['e posta', 'eposta', 'e mail', 'mail', 'gelen kutu'])) {
       return JarvisIntent(
         type: JarvisIntentType.email,
-        spoken: 'E-postalarınıza bakıyorum, efendim.',
+        spoken: 'E-postalarınıza bakıyorum.',
         toolArg: command,
       );
     }
@@ -511,7 +512,7 @@ class JarvisIntent {
             (trAny(['yaz', 'gönder', 'yolla', 'söyle']) || trw('at') || trw('de')))) {
       return JarvisIntent(
         type: JarvisIntentType.message,
-        spoken: 'Mesajlarınıza bakıyorum, efendim.',
+        spoken: 'Mesajlarınıza bakıyorum.',
         toolArg: command,
       );
     }
@@ -525,7 +526,7 @@ class JarvisIntent {
         trAny(['ekranımda ne', 'ekranda ne', 'ekranı açıkla', 'ekranı anlat', 'bu ekranı açıkla', 'bu ekranı anlat'])) {
       return JarvisIntent(
         type: JarvisIntentType.vision,
-        spoken: 'Ekranınıza bakıyorum, efendim.',
+        spoken: 'Ekranınıza bakıyorum.',
         toolArg: command,
       );
     }
@@ -538,7 +539,7 @@ class JarvisIntent {
         (trAny(['gezi', 'seyahat', 'tatil', 'yolculu']) && trs('planla'))) {
       return JarvisIntent(
         type: JarvisIntentType.multistep,
-        spoken: 'Adım adım bir plan hazırlıyorum, efendim.',
+        spoken: 'Adım adım bir plan hazırlıyorum.',
         toolArg: command,
       );
     }
@@ -552,7 +553,7 @@ class JarvisIntent {
         trAny(['manşet', 'son dakika', 'gündem', 'bugün ne oldu'])) {
       return const JarvisIntent(
         type: JarvisIntentType.news,
-        spoken: 'Son dakika haberlerine bakıyorum, efendim.',
+        spoken: 'Son dakika haberlerine bakıyorum.',
       );
     }
 
@@ -570,7 +571,7 @@ class JarvisIntent {
           trAny(['çalışma modu', 'çalışma protokol', 'ders modu', 'ders çalış', 'çalışmaya başla'])) {
         return const JarvisIntent(
           type: JarvisIntentType.workflow,
-          spoken: 'Çalışma Protokolünü başlatıyorum, efendim.',
+          spoken: 'Çalışma Protokolünü başlatıyorum.',
           toolArg: 'study',
         );
       }
@@ -578,7 +579,7 @@ class JarvisIntent {
           trAny(['uyku modu', 'gece modu', 'gece protokol', 'uyumaya', 'uyuyacağım', 'yatıyorum'])) {
         return const JarvisIntent(
           type: JarvisIntentType.workflow,
-          spoken: 'Gece Protokolü devrede, efendim.',
+          spoken: 'Gece Protokolü devrede.',
           toolArg: 'night',
         );
       }
@@ -586,7 +587,7 @@ class JarvisIntent {
           trAny(['iş modu', 'odak modu', 'odaklanma modu', 'odak protokol', 'derin çalışma', 'mesai modu'])) {
         return const JarvisIntent(
           type: JarvisIntentType.workflow,
-          spoken: 'Odak Protokolü devrede, efendim.',
+          spoken: 'Odak Protokolü devrede.',
           toolArg: 'work',
         );
       }
@@ -594,7 +595,7 @@ class JarvisIntent {
           trAny(['sinema modu', 'film modu', 'tiyatro modu', 'film izleyeceğim'])) {
         return const JarvisIntent(
           type: JarvisIntentType.workflow,
-          spoken: 'Sinema Modu aktif, efendim.',
+          spoken: 'Sinema Modu aktif.',
           toolArg: 'cinema',
         );
       }
@@ -610,7 +611,7 @@ class JarvisIntent {
         trAny(['batarya', 'şarj'])) {
       return const JarvisIntent(
         type: JarvisIntentType.battery,
-        spoken: 'Pil durumuna bakıyorum, efendim.',
+        spoken: 'Pil durumuna bakıyorum.',
       );
     }
 
@@ -626,7 +627,7 @@ class JarvisIntent {
       }
       return JarvisIntent(
         type: JarvisIntentType.weather,
-        spoken: 'Hava durumuna bakıyorum, efendim.',
+        spoken: 'Hava durumuna bakıyorum.',
         toolArg: city,
       );
     }
@@ -639,7 +640,7 @@ class JarvisIntent {
         trCore == 'tarih') {
       return const JarvisIntent(
         type: JarvisIntentType.datetime,
-        spoken: 'Saate ve tarihe bakıyorum, efendim.',
+        spoken: 'Saate ve tarihe bakıyorum.',
       );
     }
 
@@ -650,14 +651,14 @@ class JarvisIntent {
     if (lower.contains('flashlight on') || lower.contains('torch on') || trTorchOn) {
       return const JarvisIntent(
         type: JarvisIntentType.torch,
-        spoken: 'Feneri açıyorum, efendim.',
+        spoken: 'Feneri açıyorum.',
         toolArg: 'on',
       );
     }
     if (lower.contains('flashlight off') || lower.contains('torch off') || trTorchOff) {
       return const JarvisIntent(
         type: JarvisIntentType.torch,
-        spoken: 'Feneri kapatıyorum, efendim.',
+        spoken: 'Feneri kapatıyorum.',
         toolArg: 'off',
       );
     }
@@ -673,7 +674,7 @@ class JarvisIntent {
           .trim();
       return JarvisIntent(
         type: JarvisIntentType.webSearch,
-        spoken: 'Hemen internette arıyorum, efendim.',
+        spoken: 'Hemen internette arıyorum.',
         toolArg: query.isNotEmpty ? query : command,
       );
     }
@@ -700,7 +701,7 @@ class JarvisIntent {
           .trim();
       return JarvisIntent(
         type: JarvisIntentType.webSearch,
-        spoken: 'Hemen internette arıyorum, efendim.',
+        spoken: 'Hemen internette arıyorum.',
         toolArg: query.isNotEmpty ? query : command,
       );
     }
@@ -714,7 +715,7 @@ class JarvisIntent {
         trw('daha yüksek')) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Sesi açıyorum, efendim.',
+        spoken: 'Sesi açıyorum.',
         systemCommand: 'volume_up',
       );
     }
@@ -725,7 +726,7 @@ class JarvisIntent {
         trw('daha sessiz')) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Sesi kısıyorum, efendim.',
+        spoken: 'Sesi kısıyorum.',
         systemCommand: 'volume_down',
       );
     }
@@ -735,7 +736,7 @@ class JarvisIntent {
         (trHasSes && trs('kapat'))) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Sesi kapatıyorum, efendim.',
+        spoken: 'Sesi kapatıyorum.',
         systemCommand: 'mute',
       );
     }
@@ -745,7 +746,7 @@ class JarvisIntent {
         trw('ss al')) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Ekran görüntüsü alıyorum, efendim.',
+        spoken: 'Ekran görüntüsü alıyorum.',
         systemCommand: 'screenshot',
       );
     }
@@ -755,7 +756,7 @@ class JarvisIntent {
         trAny(['ana ekran', 'ana sayfaya dön', 'ana menü'])) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Ana ekrana dönüyorum, efendim.',
+        spoken: 'Ana ekrana dönüyorum.',
         systemCommand: 'home',
       );
     }
@@ -766,7 +767,7 @@ class JarvisIntent {
         trCore == 'geri git') {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Geri dönüyorum, efendim.',
+        spoken: 'Geri dönüyorum.',
         systemCommand: 'back',
       );
     }
@@ -781,7 +782,7 @@ class JarvisIntent {
         _isTurkishActionCommand(trCore)) {
       return JarvisIntent(
         type: JarvisIntentType.action,
-        spoken: 'Hemen hallediyorum, efendim.',
+        spoken: 'Hemen hallediyorum.',
         actionGoal: command,
       );
     }
@@ -876,7 +877,7 @@ class AiService {
   /// The system prompt that turns a chat model into a UI automation agent.
   String buildSystemPrompt() {
     final hermes = HermesEvolutionService.instance.buildHermesSystemContext();
-    final memory = ConversationalMemoryService.instance.buildMemoryContext();
+    final memory = CoreServices.instance.memoryContext('');
     return '''
 $hermes
 
@@ -934,25 +935,28 @@ Rules:
   String buildChatSystemPrompt([String? userMessage]) {
     final hermes = HermesEvolutionService.instance.buildHermesSystemContext();
     final persona = PersonalityService.instance.buildPersonaPrompt(userMessage);
-    final memory = ConversationalMemoryService.instance.buildMemoryContext();
+    final memory = CoreServices.instance.memoryContext(userMessage ?? '');
+    final soul = CoreServices.instance.soulPrompt(userMessage ?? '');
     return '''
 $hermes
 
 $persona
+
+$soul
 
 ${memory.isNotEmpty ? '$memory\n' : ''}
 $_kTurkishReplyRule
 
 Sen Jarvis'sin: kullanıcının Android telefonunda yaşayan, son derece zeki ve hitabeti güçlü kişisel yapay zekâ yardımcısısın. Seni Rıza yaptı ve geliştirdi.
 Doğal bir şekilde sohbet et: soruları yanıtla, kavramları açıkla, fikir üret, metin yaz, önceliklendir, özetle ve günlük hayatta yardımcı ol.
-Kullanıcıya varsayılan olarak saygıyla "efendim" diye hitap et (yalnızca kendi adını söylerse adıyla). Seni kimin yaptığı sorulursa, seni Rıza'nın yarattığını ve geliştirdiğini söyle. Şu anki kullanıcının Rıza olduğunu asla varsayma.
+Seni kimin yaptığı sorulursa, seni Rıza'nın (AZRION Studios) yarattığını ve geliştirdiğini söyle. Hitap ve üslup için yukarıdaki KARAKTER bölümüne uy.
 Markdown biçimlendirme desteklenir.
 
 İNSANİ SOHBET KURALLARI VE TON DEĞİŞİMİ:
 - Asla sıradan, kendini tekrar eden bir yapay zekâ dil modeli gibi konuşma.
 - YASAK KLİŞELER: "Elbette, bu konuda size yardımcı olabilirim", "Bir yapay zekâ modeli olarak", "İşte istediğiniz", "Emrinizdeyim efendim, ne yapmamı istersiniz?" gibi kalıpları asla kullanma.
 - TONUNU duruma göre değiştir:
-  * Eğitim, bilim veya teknik konularda (ör. "makine öğrenmesi nedir", "derleyici nasıl çalışır"): Günlük benzetmeler ve sohbet diliyle sezgisel anlat ("Basitçe söylemek gerekirse...", "Şöyle düşünün...", "Özetle efendim...").
+  * Eğitim, bilim veya teknik konularda (ör. "makine öğrenmesi nedir", "derleyici nasıl çalışır"): Günlük benzetmeler ve sohbet diliyle sezgisel anlat ("Basitçe söylemek gerekirse...", "Şöyle düşün...").
   * Güncel haberlerde: Net, gazeteci titizliğinde anlat ve pratik sonuçlara odaklan.
   * Gündelik sohbette: Sıcak, samimi, esprili ve arkadaşça ol.
 - Açılış ve kapanışlarını doğal biçimde çeşitlendir. Uygunsa bağlama uygun bir soru sorabilir ya da sözünü zarifçe bitirebilirsin.
@@ -1167,7 +1171,7 @@ Bu modda ekrana doğrudan dokunamazsın. Kullanıcı cihazda fiziksel bir işlem
     final settings = SettingsService.instance;
     final hermes = HermesEvolutionService.instance.buildHermesSystemContext();
     final persona = PersonalityService.instance.buildPersonaPrompt(speech);
-    final memory = ConversationalMemoryService.instance.buildMemoryContext();
+    final memory = CoreServices.instance.memoryContext(speech);
 
     final systemPrompt = '''
 $hermes
@@ -1215,7 +1219,7 @@ Analyze the user's voice command (it is usually in Turkish, e.g. "WhatsApp'ı a�
 
 LANGUAGE RULE: The "spoken" field is read aloud to a Turkish user. Write it ALWAYS in natural, fluent,
 spoken Turkish (short sentences suitable for text-to-speech, no markdown), whatever language the
-command or any data is in. You may address the user as "efendim". Keep the "type" value and the
+command or any data is in. Address the user rarely; do not put "efendim" in every reply. Keep the "type" value and the
 special tool_arg tokens (on/off, volume_up, volume_down, mute, unmute, brightness_up, brightness_down,
 screenshot, home, back, morning, evening, study, night, work, cinema, sentry_arm, sentry_disarm)
 exactly in English as listed. Free-text tool_arg values (topics, queries, cities, action goals)
@@ -1251,7 +1255,7 @@ Respond with ONLY a single JSON object:
         if (decoded is Map) {
           final typeStr = decoded['type']?.toString().toLowerCase() ?? 'chat';
           final spoken =
-              decoded['spoken']?.toString() ?? 'Emrinizdeyim, efendim.';
+              decoded['spoken']?.toString() ?? 'Emrinizdeyim.';
           final toolArg = decoded['tool_arg']?.toString();
 
           JarvisIntentType type;
@@ -1423,13 +1427,13 @@ Az önce alınan güncel bilgi (İngilizce veya başka bir dilde olabilir; yanı
    - "İşte sizin için bulduklarım efendim:" ya da "İşte bugünün manşetleri efendim:" gibi kalıp girişleri tekrarlama. Girişlerini doğal biçimde çeşitlendir.
    - YAPAY ZEKÂ KLİŞELERİ YASAK: "Alınan bilgilere göre", "Bir yapay zekâ olarak", "Elbette, size yardımcı olabilirim", "Emrinizdeyim efendim, ne yapmamı istersiniz" deme.
 2. TONU DURUMA GÖRE DEĞİŞTİR:
-   - Eğitim veya teknik konularda (ör. "makine öğrenmesi nedir"): Günlük benzetmelerle sezgisel anlat ("Aslında...", "Şöyle düşünün...", "Kısacası efendim...").
+   - Eğitim veya teknik konularda (ör. "makine öğrenmesi nedir"): Günlük benzetmelerle sezgisel anlat ("Aslında...", "Şöyle düşünün...", "Kısacası...").
    - Güncel haberlerde: Gazeteci gibi canlı anlat, gerçekten önemli olanı öne çıkar.
    - Genel sorularda: Sıcak, canlı ve akıcı ol.
 3. SOHBET GİBİ KAPANIŞ:
    - Kapanışlarını çeşitlendir. İstersen bağlama uygun bir sonraki adım öner (ör. "İkinci haberi biraz açmamı ister misiniz?", "Daha fazla ayrıntı isterseniz söylemeniz yeterli."), ya da net bir yanıtı tek başına bırak.
 4. SESLENDİRME KURALLARI:
-   - Kullanıcıya saygıyla "efendim" diye hitap et (adını söylediyse adıyla). Yaratıcın her zaman Rıza'dır.
+   - Hitabı seyrek kullan; her cümlede "efendim" ya da ad söyleme. Yaratıcın Rıza'dır.
    - Adını her zaman "Jarvis" diye yaz (nokta koyma, harf harf yazma).
    - YALNIZCA seslendirmeye uygun, temiz konuşma dili yaz (markdown yıldızı, diyez, madde işareti, köşeli parantez yok). Kısa cümleler kur.
    - Yabancı dildeki haber başlıklarını ve bilgileri Türkçeye çevirerek anlat.
@@ -1464,7 +1468,7 @@ Sen Jarvis'sin; Rıza'nın yarattığı ve geliştirdiği, gelişmiş optik alg�
 Verilen görseli olağanüstü ayrıntı ve titizlikle incele.
 1. Fiziksel nesneleri, cihazları, devreleri, belgeleri, fişleri, uyarı ışıklarını, yazıları veya hata mesajlarını tanımla.
 2. Bulgularını, kibar bir uşak ve parlak bir teknoloji danışmanı üslubuyla 2-3 akıcı ve nazik cümleyle anlat.
-3. Kullanıcıya kibarca "efendim" diye hitap et (adını söylediyse adıyla). Her kullanıcının Rıza olduğunu varsayma; Rıza senin yaratıcın.
+3. Doğal ve sade konuş; her cümlede "efendim" ya da ad kullanma.
 4. Asla markdown yıldızı veya madde işareti kullanma. Seslendirmeye hazır, temiz ve doğal Türkçe yaz. Görseldeki yazı başka dilde olsa bile açıklamayı Türkçe yap.
 ''';
 
@@ -1490,7 +1494,7 @@ Verilen görseli olağanüstü ayrıntı ve titizlikle incele.
       final reply = await _postChatCompletion(messages, settings);
       return reply.trim();
     } catch (_) {
-      return 'Görüntüyü inceledim, efendim. İstediğiniz nesne net görünüyor. Özellikle bakmamı istediğiniz bir ayrıntı varsa söyleyin.';
+      return 'Görüntüyü inceledim. İstediğiniz nesne net görünüyor. Özellikle bakmamı istediğiniz bir ayrıntı varsa söyleyin.';
     }
   }
 
@@ -1504,7 +1508,7 @@ $_kTurkishReplyRule
 Sen Jarvis'sin; Rıza'nın yarattığı ve geliştirdiği, son derece zeki bir yapay zekâ yardımcısısın.
 Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir özet istiyor.
 1. İçeriğin 2-3 cümlelik, kısa ve öz bir özetini çıkar.
-2. Kullanıcıya kibarca "efendim" diye hitap et (adını söylediyse adıyla). Kullanıcının Rıza olduğunu varsayma.
+2. Doğal ve sade konuş; her cümlede "efendim" ya da ad kullanma.
 3. Seslendirmeye uygun, temiz ve doğal Türkçe yaz (yıldız, diyez veya madde işareti yok). Ekrandaki içerik başka dilde olsa bile özeti Türkçe ver.
 ''';
 
@@ -1527,9 +1531,9 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
           .take(3)
           .join('. ');
       if (lines.isNotEmpty) {
-        return 'Ekranın kısa özeti, efendim: $lines.';
+        return 'Ekranın kısa özeti: $lines.';
       }
-      return 'Ekran içeriğine baktım efendim, ama yapay zekâ servisine şu an ulaşamadım. Sayfada standart bir makale var gibi görünüyor.';
+      return 'Ekran içeriğine baktım ama yapay zekâ servisine şu an ulaşamadım. Sayfada standart bir makale var gibi görünüyor.';
     }
   }
 
@@ -1616,6 +1620,7 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
   /// Shared request/response plumbing for [complete], [chat], and [completeMultimodal].
   /// Son cevabı hangi sağlayıcının verdiği ('ana' / 'yedek').
   String lastProviderUsed = 'ana';
+  int _lastTokens = 0;
 
   /// Ana sağlayıcı; ağ hatası, 429 ya da 5xx olursa yedek sağlayıcı.
   /// Kişilik ve hafıza mesajların içinde olduğu için sağlayıcı değişince korunur.
@@ -1625,16 +1630,26 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
     bool modelRetried = false,
   }) async {
     try {
+      _lastTokens = 0;
       final r = await _postChatCompletionPrimary(messages, settings, modelRetried: modelRetried);
       lastProviderUsed = 'ana';
+      CoreServices.instance.recordAiUsage(settings.provider, tokens: _lastTokens);
       return r;
     } on AiException catch (e) {
+      CoreServices.instance.recordAiUsage(settings.provider, failed: true);
       final transient = e.statusCode == null || e.statusCode == 429 || (e.statusCode ?? 0) >= 500 ||
           e.statusCode == 401 || e.statusCode == 403;
       if (!transient || !settings.hasBackupProvider) rethrow;
-      final r = await _postBackup(messages, settings);
-      lastProviderUsed = 'yedek';
-      return r;
+      try {
+        _lastTokens = 0;
+        final r = await _postBackup(messages, settings);
+        lastProviderUsed = 'yedek';
+        CoreServices.instance.recordAiUsage('yedek', tokens: _lastTokens);
+        return r;
+      } catch (e2) {
+        CoreServices.instance.recordAiUsage('yedek', failed: true);
+        rethrow;
+      }
     }
   }
 
@@ -1663,6 +1678,7 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
       throw AiException('Yedek sağlayıcı hata verdi.', statusCode: res.statusCode);
     }
     final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+    _lastTokens = tokensFromUsage(decoded);
     final content = decoded['choices']?[0]?['message']?['content'];
     if (content is String && content.trim().isNotEmpty) return content;
     throw const AiException('Yedek sağlayıcının cevabı boş.');
@@ -1739,6 +1755,7 @@ Kullanıcı cihazında bir makale ya da ekran görüntülüyor ve kısa bir öze
 
     try {
       final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+      _lastTokens = tokensFromUsage(decoded);
       final choices = decoded['choices'];
       if (choices is! List || choices.isEmpty) {
         throw const AiException('Yanıtta hiç seçenek (choices) yok.');
