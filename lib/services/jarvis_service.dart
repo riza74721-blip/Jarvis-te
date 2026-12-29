@@ -60,6 +60,8 @@ import 'workflow_service.dart';
 import '../comm/comm_service.dart';
 import '../core/jarvis_core.dart';
 import '../core/core_services.dart';
+import '../core/speech_session.dart';
+import '../core/voice_cue.dart';
 import '../comm/live_awareness.dart' show LiveCommand;
 
 /// Active operational phase of JARVIS.
@@ -124,6 +126,14 @@ class JarvisService extends ChangeNotifier {
   Timer? _speechSilenceTimer;
   Timer? _proactiveConfirmationTimer;
   Timer? _followUpSilenceTimer;
+
+  /// Ses seviyesi ve hızından kaba üslup ipucu (ses kaydı tutulmaz).
+  final VoiceCueMeter _cueMeter = VoiceCueMeter();
+
+  /// Sohbet modu: uyandırma kelimesi olmadan uzun süre dinlemeye devam eder.
+  bool _chatMode = false;
+  bool get chatMode => _chatMode;
+  Timer? _chatRestartTimer;
   bool _isInFollowUp = false;
   bool get isInFollowUp => _isInFollowUp;
   ProactiveSuggestion? _pendingProactiveSuggestion;
@@ -167,7 +177,7 @@ class JarvisService extends ChangeNotifier {
     CommService.instance.speakPrivately = (t) async {
       _lastJarvisSpeech = t;
       notifyListeners();
-      await _voice.speak(t);
+      await _voice.speak(t, track: false);
     };
     CommService.instance.stopSpeaking = () => _voice.stopSpeaking();
     unawaited(JarvisCore.instance.run('comm', () => CommService.instance.init()));
@@ -227,8 +237,21 @@ class JarvisService extends ChangeNotifier {
       }
     });
 
+    _voice.soundLevel.addListener(() {
+      if (_voice.isListening) _cueMeter.addLevel(_voice.soundLevel.value);
+    });
+
     _voice.listeningNotifier.addListener(() {
       if (!_voice.listeningNotifier.value) {
+        // Sohbet modunda tanıyıcı sessizlikte kapanınca pencere içinde yeniden aç.
+        if (_chatMode && _isInFollowUp && (_phase == JarvisPhase.listening || _phase == JarvisPhase.idle)) {
+          _chatRestartTimer?.cancel();
+          _chatRestartTimer = Timer(const Duration(milliseconds: 600), () {
+            if (_chatMode && _isInFollowUp && !_voice.isListening && !_voice.isSpeaking.value) {
+              unawaited(startListening(manual: true));
+            }
+          });
+        }
         if (_phase == JarvisPhase.listening) {
           _phase = _executor.isBusy ? JarvisPhase.executing : JarvisPhase.idle;
           notifyListeners();
@@ -266,7 +289,8 @@ class JarvisService extends ChangeNotifier {
 
   void _keepAwake() {
     _awakeTimer?.cancel();
-    _awakeTimer = Timer(const Duration(seconds: 15), () {
+    final awakeSeconds = _chatMode ? 75 : (CoreServices.instance.followUpSeconds + 7).clamp(15, 130);
+    _awakeTimer = Timer(Duration(seconds: awakeSeconds), () {
       if (_phase != JarvisPhase.executing) {
         _isAwake = false;
         _statusMessage = _shouldListenContinuously
@@ -296,7 +320,7 @@ class JarvisService extends ChangeNotifier {
   /// Engages immediate hands-free follow-up continuous listening after speaking.
   /// Allows the user to ask follow-up questions or give consecutive commands
   /// without repeating the wake word.
-  Future<void> _startFollowUpListening() async {
+  Future<void> _startFollowUpListening({int? seconds}) async {
     _followUpSilenceTimer?.cancel();
     _speechSilenceTimer?.cancel();
 
@@ -308,8 +332,10 @@ class JarvisService extends ChangeNotifier {
 
     await startListening(manual: true);
 
-    // 7.5 second conversational window before standing down
-    _followUpSilenceTimer = Timer(const Duration(milliseconds: 7500), () {
+    // Konuşma penceresi: Ayarlar > Konuşma ve bildirimler (varsayılan 8 sn),
+    // sohbet modunda 60 sn.
+    final window = seconds ?? (_chatMode ? 60 : CoreServices.instance.followUpSeconds);
+    _followUpSilenceTimer = Timer(Duration(seconds: window), () {
       _onFollowUpTimeout();
     });
   }
@@ -613,6 +639,7 @@ class JarvisService extends ChangeNotifier {
   /// Begins recording voice input.
   Future<bool> startListening({bool manual = false}) async {
     await _voice.stopSpeaking();
+    _cueMeter.reset();
 
     if (manual) {
       _wakeUp();
@@ -854,6 +881,103 @@ class JarvisService extends ChangeNotifier {
     }
   }
 
+  /// "Dur, sus, geç, kısalt, devam et, baştan anlat, orayı tekrar söyle,
+  /// konuyu değiştir, bir dakika, beni dinle" ve sohbet modu komutları.
+  /// İşlediyse true döner.
+  Future<bool> _handleConversationControl(String text) async {
+    final f = _trFold(text).replaceAll(RegExp(r'[.!?,;:]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (RegExp(r'^(jarvis )?(sohbet|konusma) modu(nu)? (ac|baslat)$|^(jarvis )?sohbet edelim$|^(jarvis )?biraz konusalim$')
+        .hasMatch(f)) {
+      _chatMode = true;
+      await _say('Sohbet modu açık. Uyandırma kelimesi demeden konuşabilirsin; bitince "sohbet modunu kapat" de.');
+      await _startFollowUpListening();
+      return true;
+    }
+    if (RegExp(r'^(jarvis )?(sohbet|konusma) modu(nu)? (kapat|bitir|durdur)$').hasMatch(f)) {
+      _chatMode = false;
+      _chatRestartTimer?.cancel();
+      await _say('Sohbet modu kapandı.');
+      _standDown();
+      return true;
+    }
+
+    final kind = parseInterruption(text);
+    if (kind == null) return false;
+    final session = _voice.session;
+
+    switch (kind) {
+      case InterruptKind.stop:
+        // Çalışan bir ekran görevi varsa "dur" görevi iptal eder (eski davranış).
+        if (_executor.isBusy) return false;
+        await _voice.stopSpeaking();
+        await _startFollowUpListening();
+        return true;
+      case InterruptKind.silence:
+        await _voice.stopSpeaking();
+        _chatMode = false;
+        _standDown();
+        if (!_shouldListenContinuously) await _voice.stopListening();
+        return true;
+      case InterruptKind.resume:
+      case InterruptKind.skip:
+      case InterruptKind.restart:
+      case InterruptKind.shorten:
+        // Konuşulacak bir şey yoksa normal sohbet gibi işlensin.
+        if (session.isEmpty) return false;
+      default:
+        break;
+    }
+
+    final plan = planInterruption(kind, session);
+    if (plan.clearSession) {
+      session.clear();
+      if (CoreServices.instance.ready) CoreServices.instance.memory.clearInstant();
+    }
+    if (plan.ack != null) await _say(plan.ack!);
+    if (plan.toShorten != null) {
+      final short = await _shorten(plan.toShorten!);
+      _lastJarvisSpeech = short;
+      _phase = JarvisPhase.speaking;
+      notifyListeners();
+      await _voice.speak(short);
+    } else if (plan.speak.isNotEmpty) {
+      _lastJarvisSpeech = plan.speak.join(' ');
+      _phase = JarvisPhase.speaking;
+      _statusMessage = 'KONUŞUYOR';
+      notifyListeners();
+      await _voice.speakSessionParts(plan.speak, plan.startIndex);
+    }
+    if (plan.standDown) {
+      _standDown();
+    } else {
+      await _startFollowUpListening(seconds: plan.listenSeconds);
+    }
+    return true;
+  }
+
+  /// Kısa onay: "devam et / tekrar söyle" için son konuşma olarak kaydedilmez.
+  Future<void> _say(String text) async {
+    _lastJarvisSpeech = text;
+    _phase = JarvisPhase.speaking;
+    notifyListeners();
+    await _voice.speak(text, track: false);
+  }
+
+  Future<String> _shorten(String text) async {
+    try {
+      final r = await _ai.chatMessages([
+        {
+          'role': 'system',
+          'content': 'Aşağıdaki metni Türkçe, en fazla iki kısa cümleyle özetle. Yeni bilgi ekleme, yalnızca özeti yaz.',
+        },
+        {'role': 'user', 'content': text},
+      ]).timeout(const Duration(seconds: 20));
+      final t = r.trim();
+      if (t.isNotEmpty && t.length < text.length) return t;
+    } catch (_) {}
+    return fallbackShorten(text);
+  }
+
   /// Processes a voice command through JARVIS intelligence.
   Future<void> processCommand(String command) async {
     _wakeUp();
@@ -865,6 +989,13 @@ class JarvisService extends ChangeNotifier {
     _phase = JarvisPhase.thinking;
     _statusMessage = 'İŞLENİYOR // KOMUT ANALİZ EDİLİYOR';
     notifyListeners();
+
+    // Ses ipucu: yalnızca bu komutun ses seviyesi ve hızı (yazılı komutta nötr).
+    CoreServices.instance.lastVoiceCue = _cueMeter.finish(trimmed.split(RegExp(r'\s+')).length);
+    _cueMeter.reset();
+
+    // 0a. Doğal konuşma kesintisi ve sohbet modu (Madde 104).
+    if (await _handleConversationControl(trimmed)) return;
 
     // Turkish-aware lowercase, folded to ASCII (ç→c, ı→i, ş→s, ğ→g, ö→o, ü→u)
     // so Turkish commands match whatever casing/diacritics the recognizer

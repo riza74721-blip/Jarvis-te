@@ -18,6 +18,7 @@ import 'reply_engine.dart';
 import 'secure_store.dart';
 import 'whatsapp_controller.dart';
 import '../core/core_services.dart';
+import '../core/notification_policy.dart';
 
 /// JARVIS CORE'un iletişim ve LIVE yeteneklerini cihaza bağlayan servis.
 /// Uygulama açılırken bir kez [init] çağrılır.
@@ -139,6 +140,7 @@ class CommService extends ChangeNotifier {
   /// JarvisService'in her komuttan önce çağırdığı giriş noktası.
   Future<String?> handle(String text) async {
     if (!ready) return null;
+    if (isNoticeSummaryRequest(text)) return noticeSummary();
     final r = await center.handle(text);
     if (r != null) unawaited(saveState());
     return r;
@@ -151,13 +153,23 @@ class CommService extends ChangeNotifier {
   }
 
   Future<void> _privateNotice(String text) async {
-    notices.insert(0, text);
+    // Kod ve banka bildirimlerinde rakamlar ekranda da gizlenir (Madde 107).
+    notices.insert(0, NotificationPolicy.displayText(text));
     if (notices.length > 30) notices.removeLast();
     notifyListeners();
     // Özel kanal: kulaklık bağlıysa sesli, değilse yalnızca yazılı.
-    if (await NativeComm.instance.headsetConnected()) {
-      await speakPrivately?.call(text);
+    // Sessiz saatlerde ve gizli bildirimlerde hiç sesli okunmaz.
+    final headset = await NativeComm.instance.headsetConnected();
+    final action = NotificationPolicy.decide(text, headset: headset, quiet: CoreServices.instance.quietHours);
+    if (action == NoticeAction.speak) {
+      await speakPrivately?.call(NotificationPolicy.displayText(text));
     }
+  }
+
+  /// "Ne kaçırdım?": kulaklık yoksa yalnızca sayı ve gönderenler söylenir.
+  Future<String> noticeSummary() async {
+    final headset = await NativeComm.instance.headsetConnected();
+    return NotificationPolicy.summary(notices, headset: headset);
   }
 
   Future<void> _onEvent(Map<String, dynamic> e) async {
@@ -236,7 +248,7 @@ class CommService extends ChangeNotifier {
     notifyListeners();
     if (d != LiveDecision.analyze) return;
     final reply = await _analyze(nodes, spontaneous: true);
-    if (reply != null && LiveBrain.worthSaying(reply) && !brain.silenced) {
+    if (reply != null && LiveBrain.worthSaying(reply) && !brain.silenced && !CoreServices.instance.inQuietHours) {
       brain.metrics.spokenRemarks++;
       await speakPrivately?.call(reply);
     }

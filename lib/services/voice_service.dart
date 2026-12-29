@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../core/speech_session.dart';
 import 'edge_tts_service.dart';
 import 'settings_service.dart';
 
@@ -32,6 +34,13 @@ class VoiceService {
   void Function(bool isListening)? onListeningChanged;
   void Function(String status)? onSpeechStatus;
   void Function(String words, bool isFinal, List<String> candidates)? onSpeechResult;
+
+  /// Son konuşulan cevap: söz kesilince nerede kalındığını tutar (Madde 104).
+  final SpeechSession session = SpeechSession();
+
+  /// Her yeni konuşmada ve her durdurmada artar; kuyruktaki eski parçalar
+  /// numarası tutmadığı için bir daha çalmaz.
+  int _gen = 0;
 
   bool get isListening => _listening;
   bool get isAvailable => _speechReady;
@@ -156,20 +165,18 @@ class VoiceService {
       _tts.setStartHandler(() {
         isSpeaking.value = true;
       });
+      // Konuşma durumunu _speakParts yönetir: parçalar arasında "bitti" sayılmasın.
       _tts.setCompletionHandler(() {
-        isSpeaking.value = false;
         if (_speakCompleter != null && !_speakCompleter!.isCompleted) {
           _speakCompleter!.complete();
         }
       });
       _tts.setErrorHandler((_) {
-        isSpeaking.value = false;
         if (_speakCompleter != null && !_speakCompleter!.isCompleted) {
           _speakCompleter!.complete();
         }
       });
       _tts.setCancelHandler(() {
-        isSpeaking.value = false;
         if (_speakCompleter != null && !_speakCompleter!.isCompleted) {
           _speakCompleter!.complete();
         }
@@ -258,50 +265,81 @@ class VoiceService {
         .trim();
   }
 
-  Future<void> speak(String text) async {
+  /// Metni seslendirir. [track] açıksa "devam et / baştan anlat / tekrar söyle"
+  /// için son konuşma olarak kaydedilir (kısa onaylar ve bildirimler kaydedilmez).
+  Future<void> speak(String text, {bool track = true}) async {
     final clean = sanitizeForSpeech(text);
     if (clean.isEmpty) return;
+    final parts = splitForSpeech(clean);
+    if (parts.isEmpty) return;
+    await _speakParts(parts, track ? 0 : null, beginText: track ? clean : null);
+  }
 
+  /// Son konuşmanın [startIndex]. parçasından itibaren [parts] okunur.
+  Future<void> speakSessionParts(List<String> parts, int startIndex) async {
+    if (parts.isEmpty) return;
+    session.interrupted = false;
+    await _speakParts(parts, startIndex);
+  }
+
+  Future<void> _speakParts(List<String> parts, int? sessionOffset, {String? beginText}) async {
     // Temporarily pause microphone while speaking to eliminate echo and feedback
-    final wasListening = _listening;
-    if (wasListening) {
+    if (_listening) {
       await stopListening();
     }
 
     await stopSpeaking();
+    if (beginText != null) session.begin(beginText, parts);
+    final gen = ++_gen;
     isSpeaking.value = true;
 
-    try {
-      // 1. Try Ultra-Realistic Studio Neural Voice if enabled
-      if (SettingsService.instance.useNeuralVoice) {
-        try {
-          final neural = SettingsService.instance.jarvisNeuralVoice;
-          final played = await EdgeTtsService.instance.speak(
-              neural.startsWith('tr-') ? _trPronounce(clean) : clean);
-          if (played) {
-            return;
-          }
-        } catch (e) {
-          debugPrint('[VoiceService] Neural voice error, falling back to local TTS: $e');
-        }
-      }
+    final useNeural = SettingsService.instance.useNeuralVoice;
+    final neuralVoice = SettingsService.instance.jarvisNeuralVoice;
+    String prep(String t) => neuralVoice.startsWith('tr-') ? _trPronounce(t) : t;
+    Future<File?> synth(String t) =>
+        EdgeTtsService.instance.synthesize(prep(t)).catchError((Object _) => null);
 
-      // 2. Fall back to local FlutterTts (offline safe)
-      await initTts();
-      if (!_ttsReady) {
-        return;
-      }
-      try {
-        _speakCompleter = Completer<void>();
-        await _tts.speak(_trPronounce(clean));
-        // Wait for audio synthesis and speaker playback to finish completely
-        await _speakCompleter?.future;
-      } catch (_) {
-      } finally {
-        _speakCompleter = null;
+    try {
+      Future<File?>? prefetched;
+      for (var i = 0; i < parts.length; i++) {
+        if (gen != _gen) return;
+        if (sessionOffset != null) session.chunkStarted(sessionOffset + i);
+        var played = false;
+        if (useNeural) {
+          try {
+            final file = await (prefetched ?? synth(parts[i]));
+            prefetched = null;
+            if (gen != _gen) return;
+            // Bu parça çalarken bir sonrakini hazırla: parçalar arasında boşluk kalmasın.
+            if (i + 1 < parts.length) prefetched = synth(parts[i + 1]);
+            if (file != null) played = await EdgeTtsService.instance.playFile(file);
+          } catch (e) {
+            debugPrint('[VoiceService] Neural voice error, falling back to local TTS: $e');
+          }
+        }
+        if (!played && gen == _gen) {
+          await _speakLocal(parts[i]);
+        }
+        if (gen != _gen) return; // söz kesildi: bu parça tamamlanmış sayılmaz
+        if (sessionOffset != null) session.chunkDone(sessionOffset + i);
       }
     } finally {
-      isSpeaking.value = false;
+      if (gen == _gen) isSpeaking.value = false;
+    }
+  }
+
+  Future<void> _speakLocal(String text) async {
+    // Fall back to local FlutterTts (offline safe)
+    await initTts();
+    if (!_ttsReady) return;
+    try {
+      _speakCompleter = Completer<void>();
+      await _tts.speak(_trPronounce(text));
+      // Wait for audio synthesis and speaker playback to finish completely
+      await _speakCompleter?.future;
+    } catch (_) {
+    } finally {
+      _speakCompleter = null;
     }
   }
 
@@ -310,6 +348,8 @@ class VoiceService {
       text.replaceAll(RegExp(r'\bJarvis\b', caseSensitive: false), 'Cervis');
 
   Future<void> stopSpeaking() async {
+    _gen++;
+    if (isSpeaking.value) session.interrupt();
     try {
       await EdgeTtsService.instance.stop();
       await _tts.stop();

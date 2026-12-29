@@ -46,6 +46,13 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
     bilinç iddiası yok. Sabit cevaplardaki "efendim" tekrarları kaldırıldı.
   - Kararlılık: yakalanmayan hatalar uygulamayı kapatmaz, yalnızca hata türü günlüğe yazılır (mesaj içeriği yazılmaz).
   - Uçuş radarındaki uydurma uçak verisi kaldırıldı: veri alınamazsa bunu söyler.
+- 1.5.0: Aşama 2 (doğal ses, kesintisiz konuşma, bildirimler).
+  - Söz kesme: JARVIS konuşurken ekrana dokun ve söyle: "dur", "sus", "geç", "kısalt", "devam et", "baştan anlat",
+    "orayı tekrar söyle", "konuyu değiştir", "bir dakika", "beni dinle". Kesilen konuşma kendiliğinden yeniden başlamaz.
+  - Sohbet modu: "sohbet modunu aç" → uyandırma kelimesi demeden konuşma; "sohbet modunu kapat".
+  - Ayarlar > Konuşma ve bildirimler: cevaptan sonra dinleme süresi (8/15/30/60 sn), sessiz saatler, komut listesi.
+  - Bildirimler: kod, şifre, banka bildirimleri hiç sesli okunmaz ve ekranda rakamları gizlenir; özel mesajlar yalnızca
+    kulaklık bağlıyken okunur; "ne kaçırdım?" diye sorabilirsin.
 
 ## Bilinen sınırlar
 - Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;
@@ -56,6 +63,7 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
 - WhatsApp ekran düzeni güncellemeyle değişirse sohbet doğrulaması başarısız olabilir; o zaman mesaj gönderilmez, söylenir.
 - Bildirimden hızlı cevap yalnızca bildirim duruyorsa çalışır.
 - "Her şeyi durdur" uygulama yeniden açılınca sıfırlanır.
+- JARVIS konuşurken mikrofon kapalı: araya girmek için önce ekrana dokun (telefonun ses tanıyıcısı JARVIS'in sesini duraklatıyor).
 - 24 saat kesintisiz çalışma testi yapılmadı.
 - Telefonda test edilmedi. Sonuçlar bulut derlemesindeki testlerden.
 - Durum takibi için: JARVIS_MASTER_PLAN.md, FEATURE_STATUS.md, DEVELOPMENT_PROGRESS.md, TEST_RESULTS.md, KNOWN_ISSUES.md, NEXT_TASKS.md.

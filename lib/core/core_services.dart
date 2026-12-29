@@ -14,8 +14,10 @@ import 'authority.dart';
 import 'core_commands.dart';
 import 'deep_memory.dart';
 import 'mission_control.dart';
+import 'notification_policy.dart';
 import 'soul.dart';
 import 'stability.dart';
+import 'voice_cue.dart';
 
 /// Şifreli dosyaya yazan hafıza/görev deposu.
 class SecurePersistence implements MemoryPersistence {
@@ -75,6 +77,19 @@ class CoreServices extends ChangeNotifier {
   bool semanticSearch = false;
   String ownerName = 'Rıza';
 
+  /// Cevaptan sonra komut beklenen süre (saniye). Varsayılan eski davranış: 8.
+  int followUpSeconds = 8;
+
+  /// Sessiz saatler: bu aralıkta hiçbir şey kendiliğinden sesli okunmaz.
+  QuietHours quietHours = const QuietHours();
+
+  /// Son sesli komuttan çıkan ses ipucu (yalnızca bellekte).
+  VoiceCue lastVoiceCue = const VoiceCue();
+
+  static const followUpChoices = [8, 15, 30, 60];
+  static const _kFollowUp = 'core_followup_seconds';
+  static const _kQuiet = 'core_quiet_hours';
+
   static const _kAuthority = 'core_authority_v1';
   static const _kErrors = 'core_errors_v1';
   static const _kUsage = 'core_usage_v1';
@@ -107,6 +122,10 @@ class CoreServices extends ChangeNotifier {
     } catch (_) {}
     semanticSearch = prefs.getBool(_kSemantic) ?? false;
     ownerName = prefs.getString(_kOwner) ?? 'Rıza';
+    followUpSeconds = prefs.getInt(_kFollowUp) ?? 8;
+    try {
+      quietHours = QuietHours.fromJson(_decodeMap(prefs.getString(_kQuiet)));
+    } catch (_) {}
     _applyEmbedder();
     await _guard('memory', () => memory.load());
     await _guard('missions', () => missions.load());
@@ -149,6 +168,21 @@ class CoreServices extends ChangeNotifier {
     (await SharedPreferences.getInstance()).setString(_kOwner, ownerName);
     notifyListeners();
   }
+
+  Future<void> setFollowUpSeconds(int v) async {
+    followUpSeconds = v.clamp(5, 120);
+    (await SharedPreferences.getInstance()).setInt(_kFollowUp, followUpSeconds);
+    notifyListeners();
+  }
+
+  Future<void> setQuietHours(QuietHours q) async {
+    quietHours = q;
+    (await SharedPreferences.getInstance()).setString(_kQuiet, jsonEncode(q.toJson()));
+    notifyListeners();
+  }
+
+  /// Şu an sessiz saatlerde miyiz?
+  bool get inQuietHours => quietHours.contains(DateTime.now());
 
   /// Eski uzun süreli notları (1.2 ve öncesi) bir kez yeni hafızaya taşır.
   Future<void> _migrateOldFacts() async {
@@ -258,8 +292,11 @@ class CoreServices extends ChangeNotifier {
     }
   }
 
-  String soulPrompt(String userText, {String? assessments}) =>
-      JarvisSoul(ownerName: ownerName).prompt(userText: userText, assessmentsSection: assessments);
+  String soulPrompt(String userText, {String? assessments}) {
+    final base = JarvisSoul(ownerName: ownerName).prompt(userText: userText, assessmentsSection: assessments);
+    final hint = lastVoiceCue.promptHint();
+    return hint.isEmpty ? base : '$base\n$hint';
+  }
 
   /// Çekirdek sesli komutlar. Eşleşmezse null.
   Future<String?> handleCommand(String text) async {

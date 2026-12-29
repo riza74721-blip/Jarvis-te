@@ -14,3 +14,8 @@
 - **Tarih biçimi** bazı listelerde İngilizce ay adıyla görünebilir.
 - **İki JARVIS aynı telefonda** (com.riza.jarvis da kuruluysa) ikisinin otomatik cevabı açıksa aynı mesaja iki cevap gidebilir.
 - 24 saat kesintisiz çalışma testi yapılmadı.
+- **Konuşurken sesle araya girme yok:** Google ses tanıyıcı açılınca telefonun sesini duraklatıyor. Bu yüzden JARVIS konuşurken
+  mikrofon kapalı; araya girmek için ekrana dokunup komutu söylemek gerekiyor.
+- **Sohbet modu:** tanıyıcı her sessizlikte yeniden açılıyor; bazı telefonlar her açılışta kısa bir bip sesi çıkarabilir.
+- **Ses ipucu** kaba bir tahmin: telefonun mikrofon seviyesine göre eşikler farklı çıkabilir.
+

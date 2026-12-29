@@ -645,6 +645,21 @@ class EdgeTtsService {
     }
   }
 
+  /// Hazır bir ses dosyasını çalar; çalma bitince (ya da durdurulunca) döner.
+  Future<bool> playFile(File file) async {
+    try {
+      if (!file.existsSync()) return false;
+      _isSpeaking = true;
+      final dynamic result = await _channel.invokeMethod('playAudioFile', {'path': file.path});
+      return result == true;
+    } catch (e) {
+      debugPrint('[EdgeTtsService] playFile error: $e');
+      return false;
+    } finally {
+      _isSpeaking = false;
+    }
+  }
+
   /// Immediately terminates any currently playing audio.
   Future<void> stop() async {
     try {

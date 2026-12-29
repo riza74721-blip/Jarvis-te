@@ -5,6 +5,7 @@ import '../../core/authority.dart';
 import '../../core/core_services.dart';
 import '../../core/deep_memory.dart';
 import '../../core/mission_control.dart';
+import '../../core/notification_policy.dart';
 import '../../services/proactive_agent_service.dart';
 
 const _bg = Color(0xFF05080D);
@@ -537,6 +538,124 @@ class _AuthorityScreenState extends State<AuthorityScreen> with _CoreListen {
         ],
         const SizedBox(height: 40),
       ]),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Konuşma ve bildirimler (Aşama 2)
+// ---------------------------------------------------------------------------
+
+class VoiceNoticeScreen extends StatefulWidget {
+  const VoiceNoticeScreen({super.key});
+  @override
+  State<VoiceNoticeScreen> createState() => _VoiceNoticeScreenState();
+}
+
+class _VoiceNoticeScreenState extends State<VoiceNoticeScreen> with _CoreListen {
+  static const _commands = <(String, String)>[
+    ('Dur', 'Konuşmayı keser, seni dinler. Ekran görevi çalışıyorsa görevi iptal eder.'),
+    ('Sus', 'Konuşmayı keser ve beklemeye geçer.'),
+    ('Devam et', 'Kesildiği yerden sürdürür.'),
+    ('Geç', 'Kesilen kısmı atlayıp sonrakinden sürdürür.'),
+    ('Kısalt', 'Kalan kısmı iki cümleyle özetler.'),
+    ('Baştan anlat', 'Son cevabı baştan okur.'),
+    ('Orayı tekrar söyle', 'Son okunan kısmı tekrarlar.'),
+    ('Konuyu değiştir', 'Konuyu kapatır, yeni soruyu bekler.'),
+    ('Bir dakika', '30 saniye bekler.'),
+    ('Beni dinle', 'Susar ve dinler.'),
+    ('Sohbet modunu aç / kapat', 'Uyandırma kelimesi demeden 60 saniyelik pencerelerle konuşma.'),
+    ('Ne kaçırdım?', 'Bildirim özeti; kulaklık yoksa yalnızca sayı ve gönderenler.'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final q = core.quietHours;
+    String h(int x) => '${x.toString().padLeft(2, '0')}:00';
+    return Scaffold(
+      backgroundColor: _bg,
+      appBar: _bar('Konuşma ve bildirimler'),
+      body: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          _box(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Cevaptan sonra dinleme süresi', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              const Text('JARVIS cevap verdikten sonra bu süre boyunca uyandırma kelimesi demeden konuşabilirsin.', style: _muted),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, children: [
+                for (final s in CoreServices.followUpChoices)
+                  ChoiceChip(
+                    label: Text('$s sn'),
+                    selected: core.followUpSeconds == s,
+                    onSelected: (_) => core.setFollowUpSeconds(s),
+                  ),
+              ]),
+            ]),
+          ),
+          _box(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Sessiz saatler', style: TextStyle(color: Colors.white)),
+                subtitle: const Text('Bu aralıkta bildirimler, ekran yorumları ve kendiliğinden uyarılar sesli okunmaz.', style: _muted),
+                value: q.enabled,
+                onChanged: (v) => core.setQuietHours(QuietHours(enabled: v, startHour: q.startHour, endHour: q.endHour)),
+              ),
+              if (q.enabled)
+                Row(children: [
+                  const Text('Başlangıç ', style: _muted),
+                  DropdownButton<int>(
+                    value: q.startHour,
+                    dropdownColor: _card,
+                    style: const TextStyle(color: Colors.white),
+                    items: [for (var i = 0; i < 24; i++) DropdownMenuItem(value: i, child: Text(h(i)))],
+                    onChanged: (v) => core.setQuietHours(QuietHours(enabled: true, startHour: v ?? q.startHour, endHour: q.endHour)),
+                  ),
+                  const SizedBox(width: 16),
+                  const Text('Bitiş ', style: _muted),
+                  DropdownButton<int>(
+                    value: q.endHour,
+                    dropdownColor: _card,
+                    style: const TextStyle(color: Colors.white),
+                    items: [for (var i = 0; i < 24; i++) DropdownMenuItem(value: i, child: Text(h(i)))],
+                    onChanged: (v) => core.setQuietHours(QuietHours(enabled: true, startHour: q.startHour, endHour: v ?? q.endHour)),
+                  ),
+                ]),
+            ]),
+          ),
+          _box(
+            child: const Text(
+              'Bildirimler: doğrulama kodu, şifre ve banka bildirimleri hiçbir zaman sesli okunmaz; ekranda da rakamları gizlenir. '
+              'Özel mesajlar yalnızca kulaklık bağlıyken sesli okunur.',
+              style: _muted,
+            ),
+          ),
+          _box(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Söz kesme komutları', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              const Text(
+                'JARVIS konuşurken ekrana dokun, sonra komutu söyle. Konuşurken mikrofon kapalıdır: telefonun ses tanıyıcısı '
+                'açılınca JARVIS\'in sesini duraklattığı için konuşma sırasında dinleme yapılmıyor.',
+                style: _muted,
+              ),
+              const SizedBox(height: 8),
+              for (final c in _commands)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: RichText(
+                    text: TextSpan(children: [
+                      TextSpan(text: '${c.$1}: ', style: const TextStyle(color: _cyan, fontSize: 13)),
+                      TextSpan(text: c.$2, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                    ]),
+                  ),
+                ),
+            ]),
+          ),
+        ],
+      ),
     );
   }
 }

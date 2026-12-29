@@ -1,12 +1,7 @@
 # Sonraki İşler
 
-## Aşama 2 → 1.5.0
-- Doğal konuşma kesintisi: "Dur, Sus, Geç, Kısalt, Devam et, Baştan anlat, Orayı tekrar söyle, Konuyu değiştir, Bir dakika, Beni dinle";
-  eski ses kayıtları yeniden başlamasın (madde 104).
-- Kesintisiz konuşma oturumu ve konuşurken dinleme (telefonun yankı önleme desteğine bağlı).
-- Ses tonundan üslup ipucu (EMOTION, madde 88), ses kaydı telefonda kalır.
-- Akıllı bildirim yönetimi: özel bildirimleri hoparlörden okumama (madde 107).
-- WhatsApp geliştirmeleri ve telefon sekreteri iyileştirmeleri.
+## Aşama 2 → 1.5.0 (bitti)
+Kalan küçük işler: konuşurken sesle araya girme (cihaz kısıtı), telefonda gecikme ölçümü.
 
 ## Aşama 3 → 1.6.0
 Ekran farkındalığı geliştirmeleri, VISION canlı kamera (madde 38–49), GHOST HUD, anlık tercüme, canlı pazarlık,

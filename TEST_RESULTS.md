@@ -3,6 +3,15 @@
 Testler bulutta çalışır; gerçek kişilere mesaj gitmez (sahte WhatsApp ve sahte depolarla).
 **Telefonda deneme sonuçları henüz yok.**
 
+## 1.5.0 (29.12.2026)
+- `dart analyze`: 0 hata.
+- `flutter test`: **142 / 142 geçti** (116 eski + 26 yeni, test/core/stage2_test.dart).
+- Yeni testler: cevabı parçalara bölme (sayılar bölünmez), 10 kesinti komutunun tanınması ve başka cümlelerle karışmaması,
+  devam et / geç / baştan / tekrar / kısalt / konu değiştir planları, kod ve banka bildirimlerinin gizlenmesi, kulaklık ve
+  sessiz saat kuralları, bildirim özetinde içeriğin kulaklık yokken okunmaması, ses ipucu eşikleri.
+- Ses çalma sırası (kesilen parçaların yeniden çalmaması) yerel ses servisine bağlı olduğu için bulutta otomatik test edilmedi;
+  telefonda denenmesi gerekiyor.
+
 ## 1.4.0 (29.12.2026)
 - `dart analyze`: 0 hata (yalnızca eski koddan kalan uyarılar).
 - `flutter test`: **116 / 116 geçti** (93 eski + 23 yeni). Aynı testler GitHub Actions derlemesinde de çalışır;

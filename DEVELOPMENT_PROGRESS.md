@@ -10,7 +10,7 @@ WhatsApp onaylı gönderim ve doğrulama, boş alıcı hatası düzeltmesi, yaz�
 geri bildirim düğmeleri, otomatik cevap modları, CANLI İLETİŞİM ekranı, telefon sekreteri, JARVIS LIVE,
 JARVIS CORE iskeleti ve modül haritası, yedek yapay zekâ sağlayıcısı. 93 otomatik test.
 
-## 1.4.0 — Aşama 1 (bu sürüm)
+## 1.4.0 — Aşama 1 (teslim edildi)
 Biten:
 - DEEP MEMORY: 10 katman; kaynak, tarih, güven düzeyi; çelişki tespiti; tekrar sayımı; kısa süreliden uzun süreliye geçiş;
   şifreli saklama; eski hafızanın bir kez taşınması; Hafıza ekranı (ara, düzelt, sil, katman sil, hepsini sil);
@@ -22,3 +22,18 @@ Biten:
 - Kararlılık: yakalanmayan hatalar yakalanır, yalnızca hata türü kaydedilir.
 - Uçuş radarındaki rastgele (uydurma) uçak verisi ve tahmini ISS konumu kaldırıldı.
 Kalan (sonraki aşamalara): 24 saat çalışma testi (Aşama 7), duygu analizi sesle (Aşama 2), evrim önerileri (Aşama 4).
+
+## 1.5.0 — Aşama 2 (bu sürüm)
+Biten:
+- Doğal konuşma kesintisi (madde 104): dur, sus, geç, kısalt, devam et, baştan anlat, orayı tekrar söyle, konuyu değiştir,
+  bir dakika, beni dinle. Uzun cevaplar parça parça okunuyor; JARVIS nerede kaldığını biliyor; kesilen konuşmanın
+  kalan parçaları kendiliğinden yeniden çalmıyor.
+- Sinirsel seste sonraki parça, önceki çalarken hazırlanıyor.
+- Sohbet modu ve ayarlanabilir dinleme süresi.
+- Akıllı bildirim yönetimi (madde 107): kod/banka bildirimleri sesli okunmaz ve ekranda gizlenir; özel mesaj yalnızca kulaklıkla;
+  sessiz saatler (bildirimler, LIVE yorumları, kendiliğinden uyarılar); "ne kaçırdım?" özeti.
+- Ses seviyesi ve hızından kaba üslup ipucu (madde 88, duygu tespiti değil).
+- Ayarlar > Konuşma ve bildirimler ekranı.
+Kalan: JARVIS konuşurken sesle araya girme (telefonun ses tanıyıcısı izin vermiyor; kendi tanıyıcı gerekirse Aşama 7),
+gecikme ölçümü telefonda.
+

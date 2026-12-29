@@ -19,8 +19,8 @@ Kullanıcı tek komutla bütün aktif görevleri durdurabilir.
 | Aşama | Kapsam | Sürüm |
 |---|---|---|
 | — | WhatsApp, yazışma tarzı, profiller, sekreter, CANLI İLETİŞİM, LIVE, CORE iskeleti (madde 1–37, 93) | 1.3.0 (teslim edildi) |
-| 1 | Merkezi beyin, hafıza, kişilik, kararlılık | 1.4.0 |
-| 2 | Doğal ses, kesintisiz konuşma, WhatsApp geliştirmeleri | 1.5.0 |
+| 1 | Merkezi beyin, hafıza, kişilik, kararlılık | 1.4.0 (teslim edildi) |
+| 2 | Doğal ses, kesintisiz konuşma, WhatsApp geliştirmeleri | 1.5.0 (teslim edildi) |
 | 3 | Ekran farkındalığı, kamera, canlı iletişim | 1.6.0 |
 | 4 | Otonom görevler, uzman ajanlar, evrim | 1.7.0 |
 | 5 | İş, yazılım, mobilya, AR | 1.8.0 |

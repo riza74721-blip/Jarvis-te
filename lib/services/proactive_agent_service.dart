@@ -12,6 +12,7 @@ import 'jarvis_service.dart';
 import 'jarvis_tools_service.dart';
 import 'screen_automation_service.dart';
 import 'settings_service.dart';
+import '../core/core_services.dart';
 import 'todo_service.dart';
 
 class ProactiveSuggestion {
@@ -262,6 +263,11 @@ class ProactiveAgentService extends ChangeNotifier {
       if (elapsed < 15) {
         return;
       }
+    }
+
+    // Sessiz saatlerde kendiliğinden konuşma (Madde 107).
+    if (!forceSpeak && CoreServices.instance.inQuietHours) {
+      return;
     }
 
     // Jarvis state check: only speak if system is idle (never interrupt user speech or tasks)

@@ -279,6 +279,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   (Icons.memory_rounded, 'Hafıza', 'Ne hatırladığını gör, ara, düzelt, sil', () => const MemoryScreen()),
                   (Icons.task_alt_rounded, 'Görevler', 'Çalışan ve biten görevler, kullanım, hata günlüğü', () => const MissionsScreen()),
                   (Icons.admin_panel_settings_rounded, 'Yetki ve güvenlik', '3 seviye izin, her şeyi durdur, sahibin adı', () => const AuthorityScreen()),
+                  (Icons.record_voice_over_rounded, 'Konuşma ve bildirimler', 'Söz kesme komutları, dinleme süresi, sessiz saatler', () => const VoiceNoticeScreen()),
                 ]) ...[
                   GlassCard(
                     borderRadius: 22,
@@ -974,7 +975,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  static const String appVersion = '1.4.0-tr';
+  static const String appVersion = '1.5.0-tr';
   static const String developerName = 'AZRION Studios';
 
   Widget _aboutCard() {

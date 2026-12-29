@@ -1,6 +1,6 @@
 # Özellik Durumu (madde 1–112)
 
-Güncelleme: 1.4.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
+Güncelleme: 1.5.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
 telefon sonuçları geldikçe bu tablo güncellenir.
 
 Etiketler:
@@ -23,10 +23,10 @@ Etiketler:
 | Taslak altı geri bildirim, düzeltmelerden öğrenme | Ç | Yalnızca izin verilen kişi |
 | Otomatik cevap modları | Ç | Varsayılan kapalı, kişi bazında izin |
 | CANLI İLETİŞİM ekranı | Ç | |
-| Aynı anda konuşma / söz kesme | K | Sıra ile ilerler; Aşama 2 |
+| Aynı anda konuşma / söz kesme | K, A | 1.5.0: dokunup kesme ve 10 kesinti komutu. JARVIS konuşurken mikrofon açılamıyor (ses tanıyıcı JARVIS'in sesini duraklatıyor) |
 | Bildirimden hızlı cevap | K | Yalnızca bildirim duruyorsa |
 | Telefon sekreteri | K, A | Duyurur, açar, reddeder; arama içinde konuşma Android'de yok |
-| Kulaklığa özel ses kanalı | Y | |
+| Kulaklığa özel ses kanalı | Ç | Özel bildirimler yalnızca kulaklık bağlıyken sesli |
 | JARVIS LIVE ekran farkındalığı | Ç | Varsayılan kapalı; banka ve şifre ekranlarını okumaz |
 | Kişilik ve üslup | Ç | 1.4.0'da JARVIS SOUL eklendi |
 
@@ -68,7 +68,7 @@ Etiketler:
 | 85 | GHOST HUD | K | Yüzen baloncuk var; Aşama 3 |
 | 86 | MULTI-AGENT | Y | Aşama 4 |
 | 87 | OFFLINE CORE | Y, C | Telefonun yerel model kapasitesi ölçülmedi; Aşama 7 |
-| 88 | EMOTION | K | Metinden duygu ipucu var; ses tonu Aşama 2 |
+| 88 | EMOTION | K | Metinden üslup ipucu; 1.5.0: ses seviyesi ve hızından kaba ipucu (duygu tespiti değil, ses kaydı yok) |
 | 89 | TIME MACHINE | Y | Aşama 4 |
 | 90 | IDENTITY | Y, C | Biyometrik doğrulama Aşama 7 |
 | 91 | REMOTE PC | Y, S | Bilgisayara yardımcı program gerekir; Aşama 6 |
@@ -96,10 +96,10 @@ Etiketler:
 | 101 | Mekânsal hafıza | Y, C | Aşama 5 |
 | 102 | Mobilya ve mimari tasarım | Y | Aşama 5 |
 | 103 | Cihazlar arası devamlılık | Y, S | Aşama 6 |
-| 104 | Doğal konuşma kesintisi | K | "Dur/iptal" ve "Sus biraz" var; tam komut seti Aşama 2 |
+| 104 | Doğal konuşma kesintisi | Ç, A | 1.5.0: dur, sus, geç, kısalt, devam et, baştan anlat, orayı tekrar söyle, konuyu değiştir, bir dakika, beni dinle; kesilen ses yeniden başlamaz. Konuşurken sesle kesmek için önce ekrana dokunmak gerekiyor |
 | 105 | Kişisel zaman çizelgesi | Y | Aşama 4 |
 | 106 | Karar denetimi | Y | Kararlar 1.4.0'da hafızaya kaydediliyor; denetim Aşama 4 |
-| 107 | Akıllı bildirim yönetimi | Y | Aşama 2 |
+| 107 | Akıllı bildirim yönetimi | Ç | 1.5.0: kod/banka bildirimleri sesli okunmaz ve ekranda gizlenir, özel mesaj yalnızca kulaklıkla, sessiz saatler, "ne kaçırdım" özeti |
 | 108 | Dinamik arayüz | Y | Aşama 5 |
 | 109 | INITIATIVE | K | Kendiliğinden uyarılar var (toplantı, pil, yol); Aşama 4 |
 | 110 | Merak | Y | Aşama 4 |
@@ -110,4 +110,5 @@ Etiketler:
 |---|---|---|
 | Karakter, üslup, itirazda gerekçe arama, kısa cevap | Ç | 1.4.0; yapay zekâ cevabına bağlı, örnek diyaloglar sabit cevap olarak konmadı |
 | Bilinç iddiası yok, "efendim" seyrek | Ç | |
-| Doğal ses motoru | K | Mevcut sinirsel Türkçe ses; sağlayıcının desteklediği kadar; Aşama 2 |
+| Doğal ses motoru | K | Sinirsel Türkçe ses; 1.5.0: uzun cevaplar parça parça, sonraki parça önceden hazırlanıyor. Gecikme telefonda ölçülmedi |
+| Sohbet modu | Ç | 1.5.0: "sohbet modunu aç": uyandırma kelimesi olmadan 60 sn pencereler; dinleme süresi ayarı 8/15/30/60 sn |

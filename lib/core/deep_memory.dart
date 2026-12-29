@@ -303,6 +303,9 @@ class DeepMemory {
     await _save();
   }
 
+  /// Konu değişince anlık konuşmayı unutur (kalıcı katmanlara dokunmaz).
+  void clearInstant() => _instant.clear();
+
   Future<void> wipe() async {
     await load();
     _items.clear();
