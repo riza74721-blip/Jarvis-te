@@ -1,6 +1,6 @@
 # Özellik Durumu (madde 1–112)
 
-Güncelleme: 1.6.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
+Güncelleme: 1.7.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
 telefon sonuçları geldikçe bu tablo güncellenir.
 
 Etiketler:
@@ -58,12 +58,12 @@ Etiketler:
 ## 73–92
 | # | Modül | Durum | Not |
 |---|---|---|---|
-| 73 | EVOLUTION | K | Hermes notları var. Uygulama kendi güvenlik sınırını ve iznini değiştiremez (1.4.0'da kodla zorunlu). Öneri motoru Aşama 4 |
+| 73 | EVOLUTION | K, A | 1.7.0: "kendini değerlendir": son 14 günün komutları, düzeltmelerin ("yanlış anladın"), tekrar eden hatalar ve başarısız görevlerden gözlem ve öneri; sürüm geçmişi tutulur. Kaynak kodunu okuyup düzeltme önerme, ayrı test ortamı ve kendini geri alma yok (Android uygulaması kendi kodunu değiştiremez). İzin ve güvenlik sınırına dokunmaz |
 | 74 | DEEP MEMORY | Ç | 1.4.0: 10 katman, kaynak/tarih/güven, çelişki, şifreli, Hafıza ekranı |
-| 75 | PREDICTION | Y | Aşama 4 |
+| 75 | PREDICTION | K | 1.7.0: varsayılan kapalı; "alışkanlık tahminini aç" denirse cihazdaki komut ve uygulama açılış saatlerinden en az 3 farklı günde tekrar edeni bulur, "tahminim, kesin değil" diye söyler. Kapatınca uygulama kayıtları silinir. Kendiliğinden öneri henüz yok |
 | 76 | HUMAN ANALYSIS | K | 1.6.0: "Elif ile sohbetimizi analiz et": yalnızca içe aktarılmış sohbetlerden sayılar (mesaj sayısı, ortanca cevap süresi, kim başlatıyor, en sık saat). Telefonda hesaplanır, buluta gitmez. Yalan ya da kişilik teşhisi yok. Nitel gözlem henüz yok |
-| 77 | DIGITAL TWIN | Y | Aşama 4 |
-| 78 | DREAM | Y | Aşama 4 |
+| 77 | DIGITAL TWIN | K, S | 1.7.0: "ben olsam ne yapardım: …": muhtemel seçimin, önerim, en ekonomik, en düşük riskli, uzun vade; yalnızca hafızadaki kayıtlara dayanır, kayıt yoksa "verim yok" der. Yapay zekâ anahtarı gerekir |
+| 78 | DREAM | K | 1.7.0: varsayılan kapalı; "gece bakımını aç" denirse 01–06 arası, şarjda, pil ≥ %50, sıcaklık ≤ 38 °C iken hafızayı toparlar, hataları ve bekleyen işleri gözden geçirir, sabah özeti hazırlar ("gece raporu"). Ücretli servis kullanmaz. Uygulama işlemi kapalıysa çalışmaz (WorkManager yok) |
 | 79 | FORGE | Y | Aşama 5 |
 | 80 | SENTINEL | K | Ağ denetimi var; dolandırıcılık bağlantı kontrolü Aşama 7 |
 | 81 | BUSINESS | Y | Aşama 5 |
@@ -71,10 +71,10 @@ Etiketler:
 | 83 | TRANSLATOR | K | 1.6.0: iki yönlü sesli tercüme, 15 dil, altyazı ekranı, sıra değiştirme. Yapay zekâ bağlantısı gerekir; çevrimdışı yok. Kulaklık/hoparlör ayrımı yok |
 | 84 | SMART HOME | K, S | Home Assistant sunucusu gerekir |
 | 85 | GHOST HUD | K | 1.6.0: tek dokunuş konuş, uzun bas/çift dokun panel, hızlı komutlar (göz, tercüman, görevler, her şeyi durdur), saydamlık. Taşınabilir, dinleme durumunu gösterir. Telefonda denenmedi |
-| 86 | MULTI-AGENT | Y | Aşama 4 |
+| 86 | MULTI-AGENT | K, S | 1.7.0: ATLAS, MIDAS, FORGE, NOVA, SENTINEL, MIRA, PRIME, ORACLE. "uzmanlara sor: …" göreve göre 2–3 uzman seçer (PRIME her zaman), her biri ayrı yapay zekâ çağrısı, JARVIS birleştirir; Görevler ekranına adım adım yazılır, cevap vermeyen uzman söylenir. Ayrı programlar değil, aynı modelin ayrı görev tanımları. İnternet araştırması yok |
 | 87 | OFFLINE CORE | Y, C | Telefonun yerel model kapasitesi ölçülmedi; Aşama 7 |
 | 88 | EMOTION | K | Metinden üslup ipucu; 1.5.0: ses seviyesi ve hızından kaba ipucu (duygu tespiti değil, ses kaydı yok) |
-| 89 | TIME MACHINE | Y | Aşama 4 |
+| 89 | TIME MACHINE | K | 1.7.0: "geçen haftayla karşılaştır": komut, biten görev ve karar sayıları. Gelir-gider ve hedef gerçekleşmesi henüz yok |
 | 90 | IDENTITY | Y, C | Biyometrik doğrulama Aşama 7 |
 | 91 | REMOTE PC | Y, S | Bilgisayara yardımcı program gerekir; Aşama 6 |
 | 92 | MISSION CONTROL | Ç | 1.4.0: görev kaydı, adım, süre, hata, duraklat/iptal, Görevler ekranı |
@@ -87,27 +87,28 @@ Etiketler:
 | Görev yöneticisi | Ç | 1.4.0 |
 | İzin yönetimi (3 seviye, her şeyi durdur) | Ç | 1.4.0 |
 | Uyandırma kelimesi | K | Google tanıyıcıya bağlı; bazı telefonlarda Türkçe "hata 7" |
+| Etkinlik günlüğü (Aşama 4 kaynağı) | Ç | 1.7.0: telefonda şifreli; mesaj içeriği yazılmaz |
 
 ## 94–111
 | # | Konu | Durum | Not |
 |---|---|---|---|
-| 94 | Göstererek öğretme | K | Makro kaydedici var; Aşama 4 |
+| 94 | Göstererek öğretme | K | 1.7.0: "Jarvis bunu öğren …" ve "öğrenmeyi bitir"; adımlar isimle kaydedilir, "… makrosunu çalıştır" ile tekrar edilir. Şifre alanı kaydedilmez. Erişilebilirlik kapalıysa kayıt başlamış gibi davranmaz, adım yakalanmazsa boş şablon kaydetmez (önceki sürümlerdeki sahte başarı düzeltildi). Telefonda denenmedi |
 | 95 | Görsel işaretleme | K | 1.6.0: "Gönder düğmesini daire içine al", "ayarları ekranda işaretle", "kaydet yazısına ok koy". Yer yalnızca erişilebilirlik ağacındaki gerçek öğeden; bulunamazsa işaretlemez. Erişilebilirlik izni gerekir; oyun/görsel içerikte çalışmaz |
 | 96 | Gerçek zamanlı tercüme | K | 1.6.0: bkz. 83 |
-| 97 | Fikir motoru | Y | Aşama 4 |
-| 98 | Kişisel arama | K | 1.4.0 hafıza araması var; dosya/mesaj genelinde arama Aşama 4 |
+| 97 | Fikir motoru | Ç, S | 1.7.0: "fikir: …" kaydeder (şifreli), "fikirlerim", "… fikrini geliştir": pazar, benzer işler, maliyet kalemleri, gelir yolları, riskler, ilk adımlar. Geliştirme için yapay zekâ gerekir ve internet araştırması yapılmadığı söylenir |
+| 98 | Kişisel arama | K | 1.7.0: "bul: …" hafıza, not, yapılacak, eşya yeri ve fikirlerde arar, kaynağı ve tarihi söyler. Fotoğraf, belge, e-posta, ekran görüntüsü ve sohbet arşivinde arama yok |
 | 99 | Canlı pazarlık | K | 1.6.0: bkz. 82 |
-| 100 | Senaryo simülasyonu | Y | Aşama 4 |
+| 100 | Senaryo simülasyonu | Ç | 1.7.0: "senaryo: yatırım 200 bin, aylık gelir 30 bin, aylık gider 12 bin, 2 yıl": iyimser, normal, kötümser; aylık net, geri dönüş süresi, dönem sonu. Senin sayıların ve benim varsayımlarım ayrı söylenir. Cihazda hesaplanır |
 | 101 | Mekânsal hafıza | Y, C | Aşama 5 |
 | 102 | Mobilya ve mimari tasarım | Y | Aşama 5 |
 | 103 | Cihazlar arası devamlılık | Y, S | Aşama 6 |
 | 104 | Doğal konuşma kesintisi | Ç, A | 1.5.0: dur, sus, geç, kısalt, devam et, baştan anlat, orayı tekrar söyle, konuyu değiştir, bir dakika, beni dinle; kesilen ses yeniden başlamaz. Konuşurken sesle kesmek için önce ekrana dokunmak gerekiyor |
-| 105 | Kişisel zaman çizelgesi | Y | Aşama 4 |
-| 106 | Karar denetimi | Y | Kararlar 1.4.0'da hafızaya kaydediliyor; denetim Aşama 4 |
+| 105 | Kişisel zaman çizelgesi | K | 1.7.0: "bugün / bu hafta / bu ay / bu yıl ne yaptım": komut, biten görev, karar, proje, not, fikir. Gelir-gider ve hatırlatmalar henüz dahil değil |
+| 106 | Karar denetimi | K, S | 1.7.0: "karar verdim: …" kararı hafızaya yazar, hafızadaki proje ve geçmiş kararlarla karşılaştırır, çelişkiyi gerekçesiyle söyler. Yapay zekâ gerekir |
 | 107 | Akıllı bildirim yönetimi | Ç | 1.5.0: kod/banka bildirimleri sesli okunmaz ve ekranda gizlenir, özel mesaj yalnızca kulaklıkla, sessiz saatler, "ne kaçırdım" özeti |
 | 108 | Dinamik arayüz | Y | Aşama 5 |
-| 109 | INITIATIVE | K | Kendiliğinden uyarılar var (toplantı, pil, yol); Aşama 4 |
-| 110 | Merak | Y | Aşama 4 |
+| 109 | INITIATIVE | K | 1.7.0: "gündemin ne": 3 günden eski bekleyen iş, geliştirilmemiş fikir, tekrar eden hata, yarım görev gibi gerçek kayıtlardan konu açar; aynı konu 24 saatte bir kez, "şimdi değil" denince 6 saat susar, sessiz saatte ve durdurulmuşken konuşmaz. Kendiliğinden araya girme henüz yok |
+| 110 | Merak | K | 1.7.0: hafızada hedef yoksa günde en fazla bir kez hedefini sorar; "şimdi değil" denirse 3 gün sormaz |
 | 111 | JARVIS AR | Y, C | ARCore destekli telefon gerekir; Aşama 5 |
 
 ## 112 · JARVIS SOUL

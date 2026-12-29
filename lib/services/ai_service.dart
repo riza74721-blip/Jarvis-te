@@ -867,6 +867,9 @@ class AiService {
   final http.Client _client = http.Client();
 
   /// True for local backends (Ollama etc.) that accept any/empty API key.
+  bool get isLocalBackend => _isLocalBackend;
+  bool get canChat => SettingsService.instance.apiKey.isNotEmpty || _isLocalBackend;
+
   bool get _isLocalBackend {
     final settings = SettingsService.instance;
     if (settings.provider == 'ollama' || settings.localFirstPrivacyMode) return true;

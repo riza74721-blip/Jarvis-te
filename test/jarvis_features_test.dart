@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -519,7 +520,15 @@ void main() {
       expect(steps[1].action, 'click_text');
       expect(steps[1].params['text'], 'Search');
 
-      await recorder.startRecording('Play Workout Playlist');
+      // Erişilebilirlik kanalı yokken kayıt başlamış gibi davranmamalı.
+      expect(await recorder.startRecording('Play Workout Playlist'), isFalse);
+      expect(recorder.isRecording, isFalse);
+
+      const channel = MethodChannel('com.privateagent/accessibility');
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async => call.method == 'startMacroRecording' ? true : null);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      expect(await recorder.startRecording('Play Workout Playlist'), isTrue);
       expect(recorder.isRecording, isTrue);
       expect(recorder.activeMacroGoal, 'Play Workout Playlist');
 
@@ -528,6 +537,10 @@ void main() {
       expect(skill, isNotNull);
       expect(skill!.goal, 'Play Workout Playlist');
       expect(hermes.agentMd, contains('Makro: Play Workout Playlist'));
+
+      // Hiç adım yakalanmazsa boş şablon kaydedilmez.
+      await recorder.startRecording('Boş');
+      expect(await recorder.stopRecording(mockEvents: const []), isNull);
 
       // Clean up
       await recorder.deleteSkill(skill.id);

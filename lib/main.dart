@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 
 import 'app.dart';
+import 'core/app_info.dart';
 import 'core/core_services.dart';
 import 'overlay/overlay_app.dart';
 import 'services/calendar_reminder_service.dart';
@@ -17,6 +18,8 @@ import 'services/sentry_service.dart';
 import 'services/settings_service.dart';
 import 'services/task_executor.dart';
 import 'services/telegram_service.dart';
+import 'services/notes_knowledge_service.dart';
+import 'services/stage4_service.dart';
 import 'services/todo_service.dart';
 
 Future<void> main() async {
@@ -46,6 +49,12 @@ Future<void> main() async {
   }
   await CalendarReminderService.instance.init();
   await TodoService.instance.init();
+  try {
+    await NotesKnowledgeService.instance.init();
+    await Stage4Service.instance.init(appVersion: kAppVersion);
+  } catch (e) {
+    debugPrint('[main] Aşama 4 başlatılamadı: ${e.runtimeType}');
+  }
 
   if (settings.jarvisAlwaysOn) {
     JarvisService.instance.ensureAlwaysOnRunning();

@@ -50,16 +50,17 @@ class MacroRecorderService extends ChangeNotifier {
       _recordingStartedAt = DateTime.now();
 
       final started = await _channel.invokeMethod<bool>('startMacroRecording');
-      _isRecording = started ?? true;
+      // Erişilebilirlik hizmeti kapalıysa kayıt başlamış gibi davranmaz.
+      _isRecording = started == true;
+      if (!_isRecording) _activeMacroGoal = null;
       notifyListeners();
       return _isRecording;
     } catch (e) {
-      debugPrint('[MacroRecorderService] Start recording error: $e');
-      _isRecording = true; // Fallback state for simulators/tests
-      _activeMacroGoal = macroGoal;
-      _recordingStartedAt = DateTime.now();
+      debugPrint('[MacroRecorderService] Start recording error: ${e.runtimeType}');
+      _isRecording = false;
+      _activeMacroGoal = null;
       notifyListeners();
-      return true;
+      return false;
     }
   }
 
@@ -85,13 +86,10 @@ class MacroRecorderService extends ChangeNotifier {
     }
 
     final steps = distillEventsIntoSteps(rawEvents);
+    // Hiç adım yakalanmadıysa boş bir şablon kaydedilmez (Madde 94).
     if (steps.isEmpty) {
-      // Provide at least a placeholder click step if user stopped immediately
-      steps.add(const TaskStep(
-        action: TaskStep.actionWait,
-        params: {'ms': 500},
-        reasoning: 'Makro başlangıç beklemesi',
-      ));
+      await refreshMacros();
+      return null;
     }
 
     // 1. Save into SkillMemoryService

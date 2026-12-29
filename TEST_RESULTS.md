@@ -3,6 +3,17 @@
 Testler bulutta çalışır; gerçek kişilere mesaj gitmez (sahte WhatsApp ve sahte depolarla).
 **Telefonda deneme sonuçları henüz yok.**
 
+## 1.7.0
+- `dart analyze lib`: 0 hata.
+- `flutter test`: **227 / 227 geçti** (bulut). Telefonda denenmedi.
+- Yeni testler (test/core/stage4_test.dart, 27): etkinlik günlüğünde mesaj içeriğinin kısaltılması, düzeltme tanıma,
+  evrim bulguları ve veri yokken uydurmama, alışkanlık bulma (en az 3 gün), Türkçe sayı ayrıştırma, senaryo hesabı ve eksik
+  veride hesap yapmama, fikir bulma, kişisel aramada kaynak/tarih, zaman çizelgesi sayıları, uzman seçimi, uzmanlar cevap
+  vermezse başarısız sayılması, karar denetimi, gece bakımı koşulları (şarj, saat, sıcaklık, durdurulmuş), inisiyatifin sessiz
+  saatte ve "şimdi değil" sonrası susması, merak sıklığı.
+- Değişen test: makro kaydedici artık erişilebilirlik kanalı yokken kayıt başlamış gibi davranmıyor; boş kayıt şablon üretmiyor.
+- Gece bakımının uygulama açıkken zamanlayıcıyla çalışması ve "bunu öğren" kaydı telefonda denenmeli.
+
 ## 1.6.0
 - `flutter test`: 199 / 199 geçti (bulut). Telefonda denenmedi.
 - Yeni testler: kamera komutları, referans ölçü, hareket algılama, yapay zekâ bütçesi, eşya yeri hafızası, pazarlık,

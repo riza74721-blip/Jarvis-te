@@ -142,7 +142,9 @@ class AgentAccessibilityService : AccessibilityService() {
                 }
             }
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
-                val text = event.text?.joinToString("") ?: ""
+                // Şifre alanları makroya hiç yazılmaz (Madde 94).
+                val secret = event.isPassword || (event.source?.isPassword == true)
+                val text = if (secret) "" else (event.text?.joinToString("") ?: "")
                 if (text.isNotEmpty()) {
                     val map = mutableMapOf<String, Any>(
                         "type" to "type",

@@ -51,3 +51,18 @@ Biten:
 - Hayalet HUD geliştirmeleri; ekranda görsel işaretleme; içe aktarılmış sohbetlerden sayısal gözlem.
 Kalan: RTSP/ONVIF canlı akış, çevrimdışı tercüme, tercümede kulaklık/hoparlör ayrımı, sohbetlerden nitel gözlem,
 gerçek ölçek (AR, Aşama 5).
+
+## 1.7.0 — Aşama 4 (teslim edildi)
+Biten:
+- Etkinlik günlüğü: komutlar, düzeltmeler, biten/başarısız görevler, (izin verilirse) uygulama açılışları; telefonda şifreli,
+  mesaj yazdırma komutlarında mesajın kendisi yazılmaz.
+- EVOLUTION: "kendini değerlendir" — düzeltme, tekrar eden hata ve başarısız görev sayımı, öneri; sürüm geçmişi.
+- MULTI-AGENT: 8 uzman görev tanımı, göreve göre seçim, ayrı çağrılar, birleştirme, MISSION CONTROL kaydı.
+- PREDICTION (varsayılan kapalı), DREAM (varsayılan kapalı, cihazda bakım ve sabah özeti).
+- DIGITAL TWIN ve karar denetimi (yapay zekâ ile, yalnızca hafızadaki kayıtlara dayanarak).
+- Fikir motoru, senaryo simülasyonu, kişisel zaman çizelgesi ve TIME MACHINE karşılaştırması, kişisel arama.
+- INITIATIVE ve merak: gerçek kayıtlardan konu, sıklık sınırı, "şimdi değil".
+- Göstererek öğretme: "bunu öğren"; makro kaydındaki sahte başarı ve boş şablon düzeltildi; şifre alanı kaydedilmez.
+Kalan: kaynak kodu inceleyip düzeltme önerme ve ayrı test ortamı (Android'de mümkün değil), WorkManager ile uygulama kapalıyken
+gece bakımı, kendiliğinden tahmin önerisi ve araya girme, fotoğraf/belge/e-posta araması, internet araştırması yapan ATLAS (Aşama 6),
+zaman çizelgesinde gelir-gider.

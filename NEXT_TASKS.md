@@ -6,9 +6,9 @@ Kalan küçük işler: konuşurken sesle araya girme (cihaz kısıtı), telefond
 ## Aşama 3 → 1.6.0 (bitti)
 Kalan: RTSP/ONVIF canlı akış, çevrimdışı tercüme, kulaklık/hoparlör ayrımı, sohbetlerden nitel gözlem.
 
-## Aşama 4 → 1.7.0
-Otonom görevler, MULTI-AGENT, EVOLUTION (öneri hazırlar, karar kullanıcının), PREDICTION, DREAM, DIGITAL TWIN,
-TIME MACHINE / kişisel zaman çizelgesi, göstererek öğretme geliştirmeleri, fikir motoru, senaryo simülasyonu, karar denetimi, INITIATIVE, merak.
+## Aşama 4 → 1.7.0 (bitti)
+Kalan: WorkManager ile gece bakımı, kendiliğinden tahmin önerisi ve araya girme (uyandırınca komut gelmezse), fotoğraf/belge/e-posta
+araması, zaman çizelgesinde gelir-gider, makro adımlarını düzenleme ekranında hassas adım uyarısı.
 
 ## Aşama 5 → 1.8.0
 BUSINESS, MIDAS, FORGE, mobilya ve mimari tasarım (mm parametrik, kesim listesi, PVC bant, plaka optimizasyonu, PDF/Excel/CAD),

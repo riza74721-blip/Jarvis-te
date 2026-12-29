@@ -43,6 +43,7 @@ import 'polyglot_diplomat_service.dart';
 import 'proactive_agent_service.dart';
 import 'routine_automation_service.dart';
 import 'screen_automation_service.dart';
+import 'stage4_service.dart';
 import 'security_alert_service.dart';
 import 'sentry_service.dart';
 import 'settings_service.dart';
@@ -1146,6 +1147,7 @@ class JarvisService extends ChangeNotifier {
     if (trimmed.isEmpty) return;
 
     _lastUserSpeech = trimmed;
+    Stage4Service.instance.recordCommand(trimmed);
     _phase = JarvisPhase.thinking;
     _statusMessage = 'İŞLENİYOR // KOMUT ANALİZ EDİLİYOR';
     notifyListeners();
@@ -1195,6 +1197,19 @@ class JarvisService extends ChangeNotifier {
       final r3 = await JarvisCore.instance.run('stage3', () => _stage3.handle(trimmed), timeout: const Duration(seconds: 60));
       if (r3 != null) {
         await _deliverStage3(trimmed, r3);
+        return;
+      }
+    }
+
+    // 0d. Aşama 4: uzman ekibi, fikirler, senaryo, zaman çizelgesi, kişisel
+    // arama, karar denetimi, öngörü, gece bakımı, gündem.
+    if (CoreServices.instance.ready) {
+      final r4 = await JarvisCore.instance
+          .run('stage4', () => Stage4Service.instance.router.handle(trimmed), timeout: const Duration(seconds: 120));
+      if (r4 != null) {
+        await _say(r4.speak);
+        unawaited(CoreServices.instance.onTurn(trimmed, r4.speak));
+        await _startFollowUpListening();
         return;
       }
     }
@@ -1402,15 +1417,16 @@ class JarvisService extends ChangeNotifier {
         lower.startsWith('makroyu kaydet') ||
         lower.startsWith('kaydi durdur') ||
         lower.startsWith('kaydi bitir') ||
-        lower.startsWith('makroyu bitir')) {
+        lower.startsWith('makroyu bitir') ||
+        RegExp(r'^(jarvis )?(ogrenmeyi bitir|ogrendin mi|tamam ogren|ogrenmeyi kaydet)').hasMatch(lowerBare)) {
       if (MacroRecorderService.instance.isRecording) {
         _phase = JarvisPhase.thinking;
         _statusMessage = 'MAKRO KAYDEDİLİYOR // AGENT.MD';
         notifyListeners();
         final skill = await MacroRecorderService.instance.stopRecording();
         final reply = skill != null
-            ? '"${skill.goal}" makrosu başarıyla kaydedildi ve AGENT.md dosyasına işlendi efendim.'
-            : 'Makro kaydı sona erdi efendim.';
+            ? '"${skill.goal}" görevini ${skill.steps.length} adım olarak kaydettim. Sonra "${skill.goal} makrosunu çalıştır" diyebilirsin; adımları Ayarlar\'daki makrolar bölümünden düzenleyebilirsin.'
+            : 'Kayıt durdu ama hiç adım yakalayamadım, boş şablon kaydetmedim. Erişilebilirlik hizmeti açık mı kontrol et.';
         _lastJarvisSpeech = reply;
         _phase = JarvisPhase.speaking;
         _statusMessage = 'MAKRO KAYDEDİLDİ';
@@ -1421,21 +1437,33 @@ class JarvisService extends ChangeNotifier {
       }
     }
 
+    final teach = RegExp(r'^(jarvis )?bunu ogren( (.+))?$').firstMatch(lowerBare);
     if (lower.startsWith('record macro ') ||
+        teach != null ||
         lower.startsWith('start recording ') ||
         lower.startsWith('teach jarvis ') ||
         lower.startsWith('makro kaydet ') ||
         lower.startsWith('makro kaydi baslat ') ||
         lower.startsWith('kayda basla ')) {
-      final macroGoal = trimmed
+      var macroGoal = trimmed
           .replaceFirst(
               RegExp(
-                  r'^(record\s+macro|start\s+recording|teach\s+jarvis|makro\s+kaydet|makro\s+kayd[ıi]\s+ba[şs]lat|kayda\s+ba[şs]la)\s+',
+                  r'^((jarvis[,\s]+)?bunu\s+[öo][ğg]ren|record\s+macro|start\s+recording|teach\s+jarvis|makro\s+kaydet|makro\s+kayd[ıi]\s+ba[şs]lat|kayda\s+ba[şs]la)[\s:,]*',
                   caseSensitive: false),
               '')
+          .replaceAll(RegExp(r'[.!?]+$'), '')
           .trim();
-      await MacroRecorderService.instance.startRecording(macroGoal.isNotEmpty ? macroGoal : 'Özel Görev');
-      final reply = '"${macroGoal.isNotEmpty ? macroGoal : 'Özel Görev'}" için makro kaydı başladı efendim. Adımları ekranda gösterin, bitince "makroyu kaydet" deyin.';
+      if (macroGoal.isEmpty) {
+        final d = DateTime.now();
+        macroGoal = 'Öğrenilen görev ${d.day}.${d.month} ${d.hour}:${d.minute.toString().padLeft(2, '0')}';
+      }
+      final started = await MacroRecorderService.instance.startRecording(macroGoal);
+      if (!started) {
+        await _say('Kaydı başlatamadım. Adımları izleyebilmem için Ayarlar\'dan JARVIS erişilebilirlik hizmetini açman gerekiyor.');
+        await _startFollowUpListening();
+        return;
+      }
+      final reply = '"$macroGoal" için öğrenmeye başladım. Adımları ekranda yap, bitince "öğrenmeyi bitir" de. Şifre alanlarını kaydetmem.';
       _lastJarvisSpeech = reply;
       _phase = JarvisPhase.speaking;
       _statusMessage = 'MAKRO KAYDI: ${_trUpper(macroGoal)}';
@@ -3546,8 +3574,8 @@ Sonsuz yolun hâkimi olur.
             lower.startsWith('kaydi bitir')) {
           final skill = await MacroRecorderService.instance.stopRecording();
           final reply = skill != null
-              ? '"${skill.goal}" makrosu kaydedildi ve AGENT.md dosyasına işlendi efendim.'
-              : 'Makro kaydı sona erdi efendim.';
+              ? '"${skill.goal}" görevini ${skill.steps.length} adım olarak kaydettim.'
+              : 'Kayıt durdu ama hiç adım yakalayamadım, boş şablon kaydetmedim.';
           _lastJarvisSpeech = reply;
           _phase = JarvisPhase.speaking;
           notifyListeners();
@@ -3582,8 +3610,10 @@ Sonsuz yolun hâkimi olur.
           }
         } else {
           final goal = intent.toolArg ?? 'Özel Görev';
-          await MacroRecorderService.instance.startRecording(goal);
-          final reply = '"$goal" için makro kaydı başladı efendim. Adımları uygulayın, sonra "makroyu kaydet" deyin.';
+          final started = await MacroRecorderService.instance.startRecording(goal);
+          final reply = started
+              ? '"$goal" için kayıt başladı. Adımları yap, sonra "öğrenmeyi bitir" de.'
+              : 'Kaydı başlatamadım; JARVIS erişilebilirlik hizmetinin açık olması gerekiyor.';
           _lastJarvisSpeech = reply;
           _phase = JarvisPhase.speaking;
           notifyListeners();

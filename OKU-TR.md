@@ -65,6 +65,20 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
   - Hayalet HUD: baloncuğa bir dokunuş konuş, uzun bas panel; hızlı komutlar ve saydamlık.
   - Ekranda işaretleme: "Gönder düğmesini daire içine al", "ayarları ekranda işaretle", "kaydet yazısına ok koy", "işaretleri kaldır".
   - Sohbet gözlemi: "Elif ile sohbetimizi analiz et" (yalnızca içe aktarılmış sohbetler, sayılar, telefonda hesaplanır).
+- 1.7.0: Aşama 4 (uzman ekibi, fikirler, öngörü, gece bakımı).
+  - Uzman ekibi: "uzmanlara sor: mobilya sitesi için bütçe" ya da tek uzman: "MIDAS'a sor: kâr marjım düşük mü".
+    Sekiz uzman (ATLAS, MIDAS, FORGE, NOVA, SENTINEL, MIRA, PRIME, ORACLE) aynı yapay zekânın ayrı görev tanımları;
+    Görevler ekranında adım adım görünür. İnternette araştırma yapmazlar.
+  - Fikirler: "fikir: …", "fikirlerim", "… fikrini geliştir".
+  - Senaryo: "senaryo: yatırım 200 bin, aylık gelir 30 bin, aylık gider 12 bin, 2 yıl" → iyimser, normal, kötümser.
+  - Ne yaptım: "bugün / bu hafta / bu ay ne yaptım", "geçen haftayla karşılaştır".
+  - Kişisel arama: "bul: kamyon sigortası" (hafıza, not, yapılacak, eşya yeri, fikir; kaynak ve tarih söylenir).
+  - Karar: "karar verdim: …" hafızaya yazar ve hedeflerinle karşılaştırır; "ben olsam ne yapardım: …".
+  - "kendini değerlendir": düzeltmelerin ve tekrar eden hatalardan gözlem ve öneri. JARVIS kendi kodunu ve iznini değiştirmez.
+  - Alışkanlık tahmini (varsayılan kapalı): "alışkanlık tahminini aç", "alışkanlıklarım".
+  - Gece bakımı (varsayılan kapalı): "gece bakımını aç", sabah "gece raporu". Uygulama açık ve telefon şarjdayken çalışır.
+  - "gündemin ne": bekleyen işler ve geliştirilmemiş fikirlerden konu açar; "şimdi değil" denince susar.
+  - Göstererek öğretme: "Jarvis bunu öğren fatura ödeme", adımları yap, "öğrenmeyi bitir"; sonra "fatura ödeme makrosunu çalıştır".
 
 ## Bilinen sınırlar
 - Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;

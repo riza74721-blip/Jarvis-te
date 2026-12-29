@@ -2,6 +2,7 @@ import 'package:android_intent_plus/android_intent.dart';
 import 'package:installed_apps/app_info.dart';
 import 'package:installed_apps/installed_apps.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'stage4_service.dart';
 
 /// Queries installed apps and launches them by fuzzy name / package match.
 class AppLauncherService {
@@ -182,7 +183,10 @@ class AppLauncherService {
   Future<String?> launch(String query) async {
     for (final variant in _nameVariants(query)) {
       final result = await _launchOnce(variant);
-      if (result != null) return result;
+      if (result != null) {
+        Stage4Service.instance.recordAppOpen(result);
+        return result;
+      }
     }
     return null;
   }

@@ -23,3 +23,8 @@
 - **Kamera merkezi** yalnızca anlık görüntü adresini (JPEG/PNG) okur; RTSP akışı desteklenmiyor.
 - **Tercüman** her cümleyi yapay zekâya gönderir (internet ve sağlayıcı kotası gerekir); dil tanıyıcısı telefonda o dil yoksa çalışmayabilir.
 - **Ekranda işaretleme** yalnızca yazısı ya da açıklaması olan öğeleri bulabilir.
+- **Gece bakımı** yalnızca uygulama işlemi açıkken çalışır; Android uygulamayı kapatırsa o gece atlanır (WorkManager eklenmedi).
+- **Uzman ekibi** aynı yapay zekâ modelinin farklı görev tanımları; her uzman bir istek harcar (3 uzman + birleştirme = 4 istek).
+- **EVOLUTION** kaynak kodunu okuyup düzeltme öneremez, değişiklikleri ayrı ortamda deneyemez, kendini geri alamaz.
+- **Kişisel arama** fotoğraf, belge, e-posta ve sohbet arşivlerinde aramıyor.
+- **INITIATIVE** şimdilik yalnızca "gündemin ne" denince konuşuyor; kendiliğinden araya girmiyor.

@@ -1,3 +1,4 @@
+import '../../core/app_info.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
@@ -975,7 +976,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  static const String appVersion = '1.6.0-tr';
+  static const String appVersion = kAppVersion;
   static const String developerName = 'AZRION Studios';
 
   Widget _aboutCard() {
