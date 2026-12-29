@@ -52,4 +52,6 @@ flutter {
 dependencies {
     // Required by flutter_local_notifications for java.time support below API 26+.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // AR (madde 111): ARCore "isteğe bağlı" — desteklemeyen telefonda uygulama yine çalışır.
+    implementation("com.google.ar:core:1.57.0")
 }

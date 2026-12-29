@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../comm/native_comm.dart';
+import '../core/ar_furniture.dart';
 import '../core/business.dart';
 import '../core/core_services.dart';
 import '../core/furniture.dart';
@@ -133,6 +134,30 @@ class Stage5Service extends ChangeNotifier implements Stage5Port {
       await TodoService.instance.addTask(title, dueDate: due);
     } catch (e) {
       CoreServices.instance.recordError('stage5.reminder', e);
+    }
+  }
+
+  static const _ar = MethodChannel('jarvis/ar');
+
+  @override
+  Future<String?> arAvailability() async {
+    try {
+      return await _ar.invokeMethod<String>('availability');
+    } catch (e) {
+      CoreServices.instance.recordError('stage5.ar', e);
+      return null;
+    }
+  }
+
+  @override
+  Future<String?> openAr(ArPayload payload) async {
+    try {
+      return await _ar.invokeMethod<String>('open', payload.toArgs());
+    } on PlatformException catch (e) {
+      return e.code == 'AR_BUSY' ? 'closed' : 'error:${e.code}';
+    } catch (e) {
+      CoreServices.instance.recordError('stage5.ar', e);
+      return 'error:${e.runtimeType}';
     }
   }
 

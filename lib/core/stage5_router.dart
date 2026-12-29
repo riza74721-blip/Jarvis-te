@@ -1,4 +1,5 @@
 import '../comm/turkish_text.dart';
+import 'ar_furniture.dart';
 import 'business.dart';
 import 'forge.dart';
 import 'furniture.dart';
@@ -7,7 +8,8 @@ import 'negotiation.dart' show formatTl;
 import 'scenario.dart' show parseTurkishAmount;
 
 /// Aşama 5: mobilya tasarımı (102), iş defteri (81), FORGE (79), dinamik
-/// araç ekranları (108). AR (111) bu sürümde yok ve öyle söylenir.
+/// araç ekranları (108). AR (111) 1.10.0'dan beri: ARCore destekleyen telefonda
+/// tasarımdaki dolap gerçek ölçüsüyle odaya konur; desteklemeyende açıkça söylenir.
 
 enum Stage5Screen { none, furniture, business, text }
 
@@ -39,6 +41,12 @@ abstract class Stage5Port {
   Future<String?> share(String kind);
   Future<void> addReminder(String title, DateTime due);
   void save();
+
+  /// ARCore uygunluk kodu (SUPPORTED_INSTALLED, UNSUPPORTED_DEVICE_NOT_CAPABLE...).
+  Future<String?> arAvailability();
+
+  /// AR ekranını açar; ekran kapanınca sonuç kodunu döndürür.
+  Future<String?> openAr(ArPayload payload);
 }
 
 class Stage5Router {
@@ -57,6 +65,8 @@ class Stage5Router {
     if (f.isEmpty) return null;
     // İnternet araştırması (rakip, müşteri, "internette ara") 1.9.0'dan beri Aşama 6'da.
     if (RegExp(r'rakip|potansiyel musteri|musteri arastir|internette ara|internetten (bul|ara)|arastir').hasMatch(f)) return null;
+    final ar = await _ar(f);
+    if (ar != null) return ar;
     final r = _furniture(text, f) ?? _business(text, f) ?? await _forge(text, f) ?? _misc(f);
     if (r != null && (r.title ?? '').startsWith('share:')) {
       final kind = r.title!.substring(6);
@@ -74,14 +84,46 @@ class Stage5Router {
     return m == null ? null : _cap(m.group(1)!);
   }
 
-  // ── AR, araştırma, ekranlar ──
-  Stage5Reply? _misc(String f) {
-    if (RegExp(r'artirilmis gerceklik|\bar ile\b|odama yerlestir|odada goster|sanal mobilya').hasMatch(f)) {
-      return const Stage5Reply(
-          'Artırılmış gerçeklik bu sürümde yok. Ölçekli yerleştirme için ARCore gerekiyor ve henüz eklemedim. '
-          'Şimdilik mobilya ekranında 3B ve patlatılmış görünüm var.',
+  static final _arAsk = RegExp(r'artirilmis gerceklik|\bar ile\b|\bar da\b|odama (yerlestir|koy)|odada (goster|gor)|'
+      r'sanal mobilya|\bar (ac|destek)|ar destekleniyor mu|ar var mi');
+
+  /// "Odama yerleştir": son tasarlanan mobilyayı ARCore ile gerçek ölçüde gösterir.
+  Future<Stage5Reply?> _ar(String f) async {
+    if (!_arAsk.hasMatch(f)) return null;
+    final onlyCheck = RegExp(r'destek|var mi').hasMatch(f);
+    final support = arSupportFrom(await port.arAvailability());
+    if (support == ArSupport.unsupported) {
+      return const Stage5Reply('Bu telefon ARCore desteklemiyor, bu yüzden odada gösteremiyorum. '
+          '3B ve patlatılmış görünüm mobilya ekranında duruyor.', screen: Stage5Screen.furniture);
+    }
+    if (onlyCheck) {
+      return Stage5Reply(switch (support) {
+        ArSupport.ready => 'Bu telefon ARCore destekliyor ve kurulu. Bir mobilya tasarlayıp "odama yerleştir" diyebilirsin.',
+        ArSupport.needsInstall => 'Bu telefon ARCore destekliyor ama Google Play Hizmetleri (ARCore) kurulu ya da güncel değil. '
+            'AR\'ı açınca kurulum istenir.',
+        _ => 'ARCore desteğini şu an kontrol edemedim. Biraz sonra tekrar sor.',
+      });
+    }
+    final items = port.furniture.items;
+    if (items.isEmpty) {
+      return const Stage5Reply('Odada göstermem için önce bir mobilya tasarla, örneğin "alt dolap 80x72x56 2 kapaklı".',
           screen: Stage5Screen.furniture);
     }
+    if (support == ArSupport.unknown) {
+      return const Stage5Reply('ARCore desteğini şu an kontrol edemedim, AR\'ı açmadım. Biraz sonra tekrar dene.');
+    }
+    final spec = items.last;
+    final payload = arPayloadFor(spec, buildFurniture(spec, m: port.furniture.settings));
+    final code = await port.openAr(payload);
+    if (code == 'closed') {
+      return Stage5Reply('${payload.label} için AR ekranını kapattım. Gördüğün yerleşim ARCore\'un ölçümüne dayanır; '
+          'kesim öncesi metreyle doğrula.');
+    }
+    return Stage5Reply(arResultText(code));
+  }
+
+  // ── Araştırma, ekranlar ──
+  Stage5Reply? _misc(String f) {
     if (RegExp(r'(mobilya|tasarim|kesim) ekranini? ac|mobilya tasarimi ac').hasMatch(f)) {
       return const Stage5Reply('Mobilya ekranını açtım.', screen: Stage5Screen.furniture);
     }

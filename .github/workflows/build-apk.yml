@@ -2,7 +2,7 @@ name: APK derle (Türkçe JARVIS)
 
 on:
   push:
-    branches: [main]
+    branches: [main, ar-deneme]
   workflow_dispatch:
 
 permissions:

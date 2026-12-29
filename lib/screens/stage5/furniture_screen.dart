@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/ar_furniture.dart';
 import '../../core/furniture.dart';
 import '../../core/furniture_export.dart';
 import '../../core/negotiation.dart' show formatTl;
@@ -172,8 +173,31 @@ class _FurnitureScreenState extends State<FurnitureScreen> {
           ),
         ),
         const Text('Çizim ölçeklidir; renkler: gövde gri, kapak mavi, arkalık açık.', style: TextStyle(fontSize: 11)),
+        const SizedBox(height: 6),
+        OutlinedButton.icon(
+          onPressed: () => _openAr(p.items[selected], t.results[selected]),
+          icon: const Icon(Icons.view_in_ar),
+          label: const Text('Odada göster (AR)'),
+        ),
       ],
     ]);
+  }
+
+  /// ARCore varsa seçili ürünü gerçek ölçüde odaya koyar; yoksa nedenini söyler.
+  Future<void> _openAr(FurnitureSpec spec, FurnitureResult r) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final support = arSupportFrom(await s5.arAvailability());
+    String msg;
+    if (support == ArSupport.unsupported) {
+      msg = arResultText('unsupported');
+    } else if (support == ArSupport.unknown) {
+      msg = 'ARCore desteğini şu an kontrol edemedim, AR açılmadı.';
+    } else {
+      final code = await s5.openAr(arPayloadFor(spec, r));
+      msg = code == 'closed' ? 'AR kapandı. Yerleşim ARCore ölçümüne dayanır; kesimden önce metreyle doğrula.' : arResultText(code);
+    }
+    if (!mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(msg)));
   }
 
   // ── Kesim listesi ──

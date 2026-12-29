@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:private_agent/core/ar_furniture.dart';
 import 'package:private_agent/core/business.dart';
 import 'package:private_agent/core/forge.dart';
 import 'package:private_agent/core/furniture.dart';
@@ -49,6 +50,17 @@ class FakePort implements Stage5Port {
   Future<void> addReminder(String title, DateTime due) async => reminders.add('$title @ ${due.day}.${due.month}');
   @override
   void save() => saves++;
+
+  String? arCode = 'UNSUPPORTED_DEVICE_NOT_CAPABLE';
+  String? arResult = 'closed';
+  final arOpened = <ArPayload>[];
+  @override
+  Future<String?> arAvailability() async => arCode;
+  @override
+  Future<String?> openAr(ArPayload payload) async {
+    arOpened.add(payload);
+    return arResult;
+  }
 }
 
 void main() {
@@ -383,9 +395,11 @@ void main() {
       expect(g.speak, contains('elif/proje'));
     });
 
-    test('AR ve internet araştırması dürüstçe yok denir', () async {
-      final r = Stage5Router(FakePort());
-      expect((await r.handle('artırılmış gerçeklikle odama yerleştir'))!.speak, contains('yok'));
+    test('AR desteklemeyen telefonda dürüstçe söylenir, internet araştırması bırakılır', () async {
+      final p0 = FakePort();
+      final r = Stage5Router(p0);
+      expect((await r.handle('artırılmış gerçeklikle odama yerleştir'))!.speak, contains('desteklemiyor'));
+      expect(p0.arOpened, isEmpty);
       // 1.9.0: internet araştırması Aşama 6'ya geçti; Aşama 5 bu cümleyi bırakır.
       expect(await r.handle('rakip analizi yap'), isNull);
       expect(await r.handle('bugün hava nasıl'), isNull);
@@ -393,6 +407,86 @@ void main() {
         'kapıyı kapat', 'müzik aç', 'ya fiyatlar yüzde 20 artarsa', 'taban fiyat 5000']) {
         expect(await r.handle(other), isNull, reason: other);
       }
+    });
+  });
+
+  group('AR (1.10.0)', () {
+    test('kutular mm olarak, z>=0 ve gerçek ölçüde hazırlanır', () {
+      const spec = FurnitureSpec(FurnitureKind.baseCabinet, 800, 720, 560, doors: 2);
+      final res = buildFurniture(spec);
+      final pl = arPayloadFor(spec, res);
+      expect(pl.count, greaterThan(4));
+      expect(pl.boxes.length, pl.count * 6);
+      for (var i = 0; i < pl.count; i++) {
+        expect(pl.boxes[i * 6 + 2], greaterThanOrEqualTo(0), reason: 'z');
+        expect(pl.boxes[i * 6 + 1], greaterThanOrEqualTo(0), reason: 'y');
+      }
+      // Gövde genişliği tasarımdaki 800 mm ile aynı kalmalı (ölçek uydurulmaz).
+      expect(pl.width, closeTo(800, 1));
+      expect(pl.height, closeTo(720, 1));
+      expect(pl.boards, contains(1)); // kapak
+      expect(pl.boards, contains(2)); // arkalık
+      expect(pl.label, contains('800×720'));
+    });
+
+    test('üst dolap varsayılan yükseklikte gösterilir ve etikette yazar', () {
+      const spec = FurnitureSpec(FurnitureKind.wallCabinet, 600, 720, 320);
+      final pl = arPayloadFor(spec, buildFurniture(spec));
+      final ys = [for (var i = 0; i < pl.count; i++) pl.boxes[i * 6 + 1]];
+      expect(ys.reduce((a, b) => a < b ? a : b), closeTo(1450, 0.01));
+      expect(pl.label, contains('varsayılan'));
+    });
+
+    test('ARCore kodları doğru sınıflanır', () {
+      expect(arSupportFrom('SUPPORTED_INSTALLED'), ArSupport.ready);
+      expect(arSupportFrom('SUPPORTED_NOT_INSTALLED'), ArSupport.needsInstall);
+      expect(arSupportFrom('SUPPORTED_APK_TOO_OLD'), ArSupport.needsInstall);
+      expect(arSupportFrom('UNSUPPORTED_DEVICE_NOT_CAPABLE'), ArSupport.unsupported);
+      expect(arSupportFrom('UNKNOWN_TIMED_OUT'), ArSupport.unknown);
+      expect(arSupportFrom(null), ArSupport.unknown);
+      expect(arResultText('no_camera'), contains('Kamera izni'));
+      expect(arResultText('error:X'), contains('hata'));
+    });
+
+    test('destekli telefonda son mobilya AR ekranına gider', () async {
+      final p = FakePort()..arCode = 'SUPPORTED_INSTALLED';
+      final r = Stage5Router(p);
+      expect((await r.handle('odama yerleştir'))!.speak, contains('önce bir mobilya'));
+      expect(p.arOpened, isEmpty);
+      await r.handle('alt dolap 80x72x56 2 kapaklı');
+      final rep = (await r.handle('odama yerleştir'))!;
+      expect(p.arOpened, hasLength(1));
+      expect(p.arOpened.single.width, closeTo(800, 1));
+      expect(rep.speak, contains('metreyle'));
+      p.arResult = 'no_camera';
+      expect((await r.handle('odada göster'))!.speak, contains('Kamera izni'));
+    });
+
+    test('kurulum gerekiyorsa da açılır; bilinmiyorsa açılmaz', () async {
+      final p = FakePort()..arCode = 'SUPPORTED_NOT_INSTALLED';
+      final r = Stage5Router(p);
+      await r.handle('alt dolap 80x72x56 2 kapaklı');
+      await r.handle('odama yerleştir');
+      expect(p.arOpened, hasLength(1));
+      p.arCode = 'UNKNOWN_ERROR';
+      expect((await r.handle('odama yerleştir'))!.speak, contains('kontrol edemedim'));
+      expect(p.arOpened, hasLength(1));
+    });
+
+    test('"AR destekleniyor mu" sadece kontrol eder', () async {
+      final p = FakePort()..arCode = 'SUPPORTED_INSTALLED';
+      final r = Stage5Router(p);
+      expect((await r.handle('ar destekleniyor mu'))!.speak, contains('destekliyor'));
+      expect(p.arOpened, isEmpty);
+    });
+
+    test('AR kelimeleri başka komutları yakalamaz', () async {
+      final p = FakePort()..arCode = 'SUPPORTED_INSTALLED';
+      final r = Stage5Router(p);
+      for (final t in ['kitapları aç', 'bar aç', 'garajı aç', 'arayı aç', 'şarkı aç']) {
+        await r.handle(t);
+      }
+      expect(p.arOpened, isEmpty);
     });
   });
 }

@@ -80,6 +80,7 @@ class MainActivity : FlutterActivity() {
     private var pendingRoleResult: MethodChannel.Result? = null
     private var sharedFile: Map<String, Any?>? = null
     private var pendingCameraResult: MethodChannel.Result? = null
+    private var pendingArResult: MethodChannel.Result? = null
     private var currentPhotoPath: String? = null
 
     // Sentry Tactical Anti-Theft Watchdog
@@ -143,6 +144,11 @@ class MainActivity : FlutterActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 7311) {
+            pendingArResult?.success(data?.getStringExtra(ArFurnitureActivity.RESULT_KEY) ?: "closed")
+            pendingArResult = null
+            return
+        }
         if (requestCode == pickFileRequestCode) {
             val r = pendingPickResult
             pendingPickResult = null
@@ -759,6 +765,33 @@ class MainActivity : FlutterActivity() {
             } catch (e: Exception) {
                 // İçerik günlüğe yazılmaz.
                 result.error("CRYPTO", "Şifreleme hatası", null)
+            }
+        }
+        // AR (madde 111): ARCore uygunluğu ve mobilya yerleştirme ekranı.
+        MethodChannel(messenger, "jarvis/ar").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "availability" -> result.success(ArFurnitureActivity.availability(this))
+                "open" -> {
+                    if (pendingArResult != null) {
+                        result.error("AR_BUSY", "AR ekranı zaten açık", null); return@setMethodCallHandler
+                    }
+                    val boxes = (call.argument<List<Double>>("boxes") ?: emptyList()).map { it.toFloat() }.toFloatArray()
+                    val boards = (call.argument<List<Int>>("boards") ?: emptyList()).toIntArray()
+                    val i = Intent(this, ArFurnitureActivity::class.java)
+                        .putExtra("boxes", boxes)
+                        .putExtra("boards", boards)
+                        .putExtra("width", (call.argument<Double>("width") ?: 0.0).toFloat())
+                        .putExtra("depth", (call.argument<Double>("depth") ?: 0.0).toFloat())
+                        .putExtra("label", call.argument<String>("label") ?: "")
+                    pendingArResult = result
+                    try {
+                        startActivityForResult(i, 7311)
+                    } catch (e: Exception) {
+                        pendingArResult = null
+                        result.error("AR_OPEN", e.javaClass.simpleName, null)
+                    }
+                }
+                else -> result.notImplemented()
             }
         }
         val comm = MethodChannel(messenger, "com.privateagent/comm")
