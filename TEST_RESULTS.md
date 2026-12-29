@@ -3,6 +3,19 @@
 Testler bulutta çalışır; gerçek kişilere mesaj gitmez (sahte WhatsApp ve sahte depolarla).
 **Telefonda deneme sonuçları henüz yok.**
 
+## 1.10.0 (29.12.2026)
+- `dart analyze`: 0 hata (yalnızca eski koddan kalan uyarılar).
+- `flutter test`: **359 / 359 geçti** (atlanan 1: canlı bilgisayar testi). Yeni: test/core/sentinel_test.dart 17,
+  test/core/stage7_test.dart 19 (hesap makinesi, PIN kuralları ve kilitlenme, kritik işlem listesi, pil kararı, model kademesi,
+  sesli komutlar, başka komutları yakalamama, kalıcı durdurma), test/core/load_test.dart 3, AR 7 (stage5_test), akıllı evde
+  kimlik 2 (stage6_test), Aşama 7 cümlelerinin önceki aşamalara takılmaması 1.
+- Güncellenen eski testler: AR artık "henüz yok" değil, desteklenmeyen telefonda "desteklemiyor" der; eski akıllı ev testi
+  bağlantı yokken başarı dememesini sınar; Code Black testi gizlilik perdesine göre adlandırıldı.
+- Yük testi (bulut, sahte servisler): 5.000 karışık komut yaklaşık 2,1 saniyede, hiç çökme yok; 1.000 kez hata veren modül
+  uygulamayı durdurmadı; 50.000 iç içe parantez ve 20.000 karakterlik girdide hesap ve güvenlik kontrolü çökmedi.
+  Bu bir telefon testi ya da 24 saat testi değildir.
+- AR, cihaz bilgisi ve kimlik penceresi (Kotlin) GitHub'da derlendi; kamera ve parmak izi bulutta denenemez.
+
 ## 1.9.0 (29.12.2026)
 - `dart analyze`: 0 hata (yalnızca eski koddan kalan uyarılar).
 - `flutter test`: **310 / 310 geçti** (254 eski + 56 yeni: test/core/stage6_test.dart 55, test/core/cross_stage_test.dart 1).

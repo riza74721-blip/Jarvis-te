@@ -101,3 +101,16 @@ Biten:
 - Kamera merkezi: eklenen kamera görüntüsünün yaşı söylenir; tarih yoksa canlı olduğu söylenmez.
 - Cihazlar ekranı (menüde "Cihazlar") ve QR eşleştirme ekranı.
 Kalan: bkz. NEXT_TASKS.md (uydu yörüngesi, altın/BIST, uzak masaüstü, uygulama kapalıyken devamlılık, MQTT/Matter).
+
+## 1.10.0 — Aşama 7 (teslim edildi, son aşama)
+Biten:
+- AR (111): ARCore ile mobilyayı gerçek ölçüsüyle zemine koyma ekranı (Kotlin, OpenGL): zemin bulma, dokunarak yerleştirme,
+  döndürme, kapak rengi, önce/sonra. ARCore isteğe bağlı; desteklenmiyorsa açıkça söylenir. Mobilya ekranında "Odada göster (AR)".
+- SENTINEL (80): bağlantı ve mesaj dolandırıcılık kontrolü (panodan ya da cümleden), cihaz riskleri, izinler, Güvenlik merkezi.
+  Pano içeriği hata kaydına yazılmaz.
+- IDENTITY (90): telefon kilidi ya da JARVIS PIN'i ile kritik işlem onayı; akıllı evde güvenlik cihazları ve hafızayı silme bağlandı.
+- OFFLINE CORE (87): internetsiz Türkçe hesap makinesi, internetsiz yetenek listesi, RAM'e göre yerel model önerisi.
+- Pil koruması, arm64 APK, "her şeyi durdur"un kalıcı olması.
+- Temizlik: sahte Code Black ekranı yerine dürüst gizlilik perdesi; eski akıllı ev servisi ve hava hareketi artık başarı uydurmuyor.
+- Testler: 359 (yük testi dahil), Aşama 7 cümlelerinin önceki aşamalara takılmadığı testi.
+Kalan: bkz. NEXT_TASKS.md.

@@ -97,7 +97,7 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
   - FORGE (yapay zekâ anahtarı gerekir): "kod yaz: …", "panodaki kodu incele", "hatayı analiz et" (panodaki hata),
     "derleme hatasını analiz et", "test senaryosu yaz: …", "doküman yaz: …", "oyun tasarla: …",
     "github incele sahip/depo" (herkese açık depo bilgisi ve özet). Kodu derlemez ve çalıştırmaz; öyle söyler.
-  - AR yok: "odama yerleştir" denince bunu söyler ve 3B görünümü açar.
+  - AR o sürümde yoktu; 1.10.0'da eklendi (aşağıya bak).
 - 1.9.0: Aşama 6 (ATLAS, akıllı ev, bilgisayar, araştırma). Menüde "Cihazlar".
   - ATLAS: "son depremler", "dünyada büyük deprem var mı", "İzmir'de hava nasıl", "yarın yağmur yağacak mı", "dolar kaç",
     "döviz kurları", "bitcoin kaç", "haberleri oku", "uzay istasyonu nerede", "İstanbul boğazında kaç gemi var" (gemi için
@@ -116,6 +116,21 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
     Komutlar: "bilgisayar durumu", "bilgisayarda neler çalıştırabilirsin", "bilgisayarda derle'yi çalıştır",
     "bilgisayarda chrome'u aç", "bilgisayara dosya gönder", "bilgisayar bağlantısını kaldır".
     Devamlılık: "devamlılığı aç" deyince son konuşma bilgisayarda http://127.0.0.1:8765/ sayfasında görünür, oradan yazabilirsin.
+- 1.10.0: Aşama 7 (güvenlik, internetsiz, pil, AR). Menüde "Güvenlik merkezi".
+  - AR: mobilyayı tasarla, sonra "Odada göster (AR)" ya da "odama yerleştir". Telefonu zemine doğru tutup gezdir, nokta
+    bulutu çıkınca zemine dokun. Döndür, Renk, Önce/Sonra düğmeleri var. "AR destekleniyor mu" diye de sorabilirsin.
+    Ölçü ARCore'a dayanır; kesimden önce metreyle doğrula.
+  - Güvenlik: "panodaki bağlantıyı kontrol et", "bu bağlantı güvenli mi: …", "panodaki mesajı kontrol et",
+    "bu mesaj dolandırıcılık mı: …", "güvenlik durumu", "izinlerimi kontrol et", "güvenlik güncellemesi var mı".
+    Cevap bir tahmindir, kesin hüküm değil.
+  - Kimlik koruması (Güvenlik merkezi, varsayılan kapalı): telefon kilidi ya da JARVIS PIN'i. Açıksa hafızayı silmek,
+    kilit/alarm/garaj ve gizlilik perdesini kaldırmak doğrulama ister. PIN'i sesle söyleme; ekrandan gir.
+  - İnternetsiz: "12 artı 5 çarpı 3 kaç eder", "hesapla 200'ün yüzde 18'i", "internet yokken neler yapabilirsin",
+    "internet var mı", "yerel model". Telefona gömülü dil modeli yok; internetsiz sohbet yok.
+  - Pil: "pil durumu", "pil korumasını kapat", "pil korumasını yüzde 30 yap".
+  - "Her şeyi durdur" artık uygulama yeniden açılınca da geçerli; "devam et" ile açılır.
+  - Code Black kaldırıldı; yerine "gizlilik perdesi" (ekranı gizler, telefonu kilitlemez).
+  - Sürümde iki APK var: app-release.apk her telefona, app-arm64-v8a-release.apk daha küçük, çoğu güncel telefona.
 
 ## Bilinen sınırlar
 - Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;
@@ -125,9 +140,9 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
 - Android, uygulamaların arama içinde konuşmasına ve arayanı dinlemesine izin vermez: sekreter yalnızca duyurur, açar ya da reddeder.
 - WhatsApp ekran düzeni güncellemeyle değişirse sohbet doğrulaması başarısız olabilir; o zaman mesaj gönderilmez, söylenir.
 - Bildirimden hızlı cevap yalnızca bildirim duruyorsa çalışır.
-- "Her şeyi durdur" uygulama yeniden açılınca sıfırlanır.
 - JARVIS konuşurken mikrofon kapalı: araya girmek için önce ekrana dokun (telefonun ses tanıyıcısı JARVIS'in sesini duraklatıyor).
-- 24 saat kesintisiz çalışma testi yapılmadı.
+- 24 saat kesintisiz çalışma testi telefonda yapılmadı.
+- AR yalnızca ARCore destekleyen telefonlarda çalışır.
 - Telefonda test edilmedi. Sonuçlar bulut derlemesindeki testlerden.
 - Durum takibi için: JARVIS_MASTER_PLAN.md, FEATURE_STATUS.md, DEVELOPMENT_PROGRESS.md, TEST_RESULTS.md, KNOWN_ISSUES.md, NEXT_TASKS.md.
 

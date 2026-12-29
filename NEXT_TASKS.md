@@ -18,18 +18,21 @@ maliyetini kendiliğinden alması, gerçek .xlsx çıktısı.
 Kalan: uydu yörüngeleri (yalnızca ISS var), altın ve BIST için ücretsiz resmi kaynak, uzak masaüstü, uygulama kapalıyken
 devamlılık, MQTT/Matter'a doğrudan bağlanma (şimdilik Home Assistant üzerinden), herkese açık canlı kamera listesi.
 
-## Aşama 7 → 1.10.0
-Performans, pil, SENTINEL, IDENTITY (biyometrik), OFFLINE CORE, 24 saat çalışma testi, kapsamlı testler.
-Önceki aşamalardan bu sürüme alınanlar (sığmazsa sonrakine kalır, nedeni KNOWN_ISSUES.md'ye yazılır):
-- **AR (madde 111):** ARCore ile sanal mobilyayı odaya gerçek ölçekte koyma. Plan: yerel bir AR görünümü (SceneView/ARCore,
-  Flutter içine gömülü Android görünümü) ve açılışta ArCoreApk ile "bu telefon ARCore destekliyor mu" kontrolü.
-  ARCore yalnızca Google'ın onayladığı telefonlarda çalışır; destek yoksa uygulama bunu açıkça söyler, 3B görünümü açar.
-  Model 1.8.0'daki OBJ çıktısından, ölçü mm cinsinden. Bulutta AR denenemez; telefonda denenmesi gerekir.
-- **Ses motoru (madde 112):** konuşma tanıma ve sesin yeniden düzenlenmesi, konuşurken sesle araya girme.
+## Aşama 7 → 1.10.0 (bitti)
+Yapılan: AR (ARCore ile zemine gerçek ölçüde mobilya), SENTINEL, IDENTITY, OFFLINE CORE hesap ve yetenek listesi, pil koruması,
+arm64 APK, kalıcı durdurma, Code Black temizliği, yük testi.
+
+## 1.10.0 sonrasına kalanlar (neden: bu aşamaya sığmadı ya da telefon/hesap gerekiyor)
+- **Telefonda deneme** (önce bu): AR, kimlik penceresi, pil koruması ve önceki aşamaların hepsi. 24 saat kesintisiz çalışma testi.
+- **AR:** duvar algılama, kapak modeli ve tezgâh değiştirme, ölçü etiketi, malzeme maliyetinin AR içinde gösterimi.
+- **Ses motoru (112):** konuşurken sesle araya girme, ses tonu/duygu (EMOTION).
+- **IDENTITY:** ses tanıma (yalnızca ek işaret olarak), kulaklık tanıma, güvenilir cihaz listesi.
+- **OFFLINE CORE:** isteğe bağlı indirilebilir küçük yerel model (telefonun RAM'ine göre).
 - **Mobilya:** köşe dolap, çekmece kutusu parçaları, gerçek .xlsx çıktısı, pazarlığın mobilya maliyetini kendiliğinden alması.
 - **Kamera:** RTSP/ONVIF canlı akış.
-- **Arama ve uzmanlar:** kişisel aramada fotoğraf, belge, e-posta; uzmanların internet araştırması (1.9.0'daki Brave araştırmasıyla).
+- **Arama ve uzmanlar:** fotoğraf, belge, e-posta içinde arama; uzmanların Brave ile internet araştırması.
 - **Gece bakımı** WorkManager ile (uygulama kapalıyken).
+- Uydu yörüngeleri, altın/BIST kaynağı, uzak masaüstü, uygulama kapalıyken devamlılık, MQTT/Matter.
 
 ## Kullanıcıdan beklenen
 - Kalıcı imza anahtarı kararı (her sürümün eskisinin üzerine kurulabilmesi için).

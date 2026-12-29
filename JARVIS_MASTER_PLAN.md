@@ -13,7 +13,8 @@ kullanıcı mod seçmez. Bir modül çökerse uygulama kapanmaz.
    Yalnızca kullanıcı açar. JARVIS kendi iznini açamaz ya da genişletemez (madde 73).
 3. **Her seferinde onay:** mesaj gönderme, para transferi, hisse işlemi, satın alma, ücretli abonelik,
    kalıcı silme, güvenlik ayarı, hassas paylaşım, geri alınamaz işlemler.
-Kullanıcı tek komutla bütün aktif görevleri durdurabilir.
+Kullanıcı tek komutla bütün aktif görevleri durdurabilir; 1.10.0'dan beri bu durum uygulama yeniden açılınca da geçerli kalır.
+Kimlik koruması açıksa kalıcı silme ve güvenlik işlemleri ayrıca telefon kilidi ya da JARVIS PIN'i ister; ses tek başına yetki sayılmaz (madde 90).
 
 ## Aşamalar ve sürümler
 | Aşama | Kapsam | Sürüm |
@@ -25,7 +26,7 @@ Kullanıcı tek komutla bütün aktif görevleri durdurabilir.
 | 4 | Otonom görevler, uzman ajanlar, evrim | 1.7.0 (teslim edildi) |
 | 5 | İş, yazılım, mobilya, AR | 1.8.0 (teslim edildi; AR yok) |
 | 6 | ATLAS, küresel gözlem, harici cihazlar | 1.9.0 (teslim edildi; uzak masaüstü yok) |
-| 7 | Performans, pil, güvenlik, kapsamlı testler | 1.10.0 |
+| 7 | Performans, pil, güvenlik, kapsamlı testler | 1.10.0 (teslim edildi; 24 saat telefon testi yok) |
 
 Her aşama: geliştir → derle → testleri çalıştır → önceki özelliklerin bozulmadığını doğrula → GitHub sürümü →
 çalışan APK → gerçek sonuçlarla rapor. Teknik engel yoksa bir sonraki aşamaya geçilir.

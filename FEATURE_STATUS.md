@@ -1,6 +1,6 @@
 # Özellik Durumu (madde 1–112)
 
-Güncelleme: 1.9.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
+Güncelleme: 1.10.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
 telefon sonuçları geldikçe bu tablo güncellenir.
 
 Etiketler:
@@ -71,17 +71,17 @@ Etiketler:
 | 77 | DIGITAL TWIN | K, S | 1.7.0: "ben olsam ne yapardım: …": muhtemel seçimin, önerim, en ekonomik, en düşük riskli, uzun vade; yalnızca hafızadaki kayıtlara dayanır, kayıt yoksa "verim yok" der. Yapay zekâ anahtarı gerekir |
 | 78 | DREAM | K | 1.7.0: varsayılan kapalı; "gece bakımını aç" denirse 01–06 arası, şarjda, pil ≥ %50, sıcaklık ≤ 38 °C iken hafızayı toparlar, hataları ve bekleyen işleri gözden geçirir, sabah özeti hazırlar ("gece raporu"). Ücretli servis kullanmaz. Uygulama işlemi kapalıysa çalışmaz (WorkManager yok) |
 | 79 | FORGE | K, S | 1.8.0: kod yazma, inceleme, hata ve derleme çıktısı analizi, test senaryosu, doküman, uygulama/oyun/site tasarımı (yapay zekâ anahtarı gerekir); herkese açık GitHub depo bilgisi ve özeti. Kodu derlemez, çalıştırmaz; erişimi olmayan sistemde işlem yaptığını söylemez |
-| 80 | SENTINEL | K | Ağ denetimi var; dolandırıcılık bağlantı kontrolü Aşama 7 |
+| 80 | SENTINEL | K | 1.10.0: bağlantı kontrolü (sahte banka/kargo adı, kısaltılmış adres, IP, punycode, şifresiz http, riskli uzantı), mesajda dolandırıcılık işaretleri (kod/şifre isteme, IBAN değişti, "yanlışlıkla gönderdim", ödül, aciliyet, savcı/MASAK, kargo gümrük, uzaktan erişim uygulaması), cihaz riskleri (yama yaşı, ekran kilidi, USB hata ayıklama, eski Android), izin listesi, Güvenlik merkezi ekranı. Kurala dayalı tahmin, kesin hüküm değil; adresi internetten sorgulamaz. Güvenlik güncellemesini kendisi kurmaz, yaşını söyler |
 | 81 | BUSINESS | K | 1.8.0: müşteri, durum, takip hatırlatması, satış fırsatı, stok, gelir-gider, kâr-zarar, tedarikçi fiyat karşılaştırması, alacak ve ödeme hatırlatması; mobilya, yapı market, yazılım, oyun ayrı. 1.9.0: rakip ve müşteri araştırması Brave Search ile (kendi anahtarınla), kaynak bağlantılarıyla |
 | 82 | NEGOTIATOR | K | 1.8.0: mobilya maliyeti ve taslak teklif hazır, ama pazarlık bu maliyeti kendiliğinden almaz. 1.6.0: kullanıcının girdiği taban fiyat, indirim sınırı, taksit; gizli rakamlar kulaklık yoksa yalnızca ekranda. Fiyat taahhüdü yok |
 | 83 | TRANSLATOR | K | 1.6.0: iki yönlü sesli tercüme, 15 dil, altyazı ekranı, sıra değiştirme. Yapay zekâ bağlantısı gerekir; çevrimdışı yok. Kulaklık/hoparlör ayrımı yok |
 | 84 | SMART HOME | K, S | 1.9.0: Home Assistant üzerinden; adla eşleştirme, belirsizse sorar, sonuç doğrulanır, kilit/alarm/garaj her seferinde onay. MQTT/Matter doğrudan yok. Telefonda denenmedi |
 | 85 | GHOST HUD | K | 1.6.0: tek dokunuş konuş, uzun bas/çift dokun panel, hızlı komutlar (göz, tercüman, görevler, her şeyi durdur), saydamlık. Taşınabilir, dinleme durumunu gösterir. Telefonda denenmedi |
 | 86 | MULTI-AGENT | K, S | 1.7.0: ATLAS, MIDAS, FORGE, NOVA, SENTINEL, MIRA, PRIME, ORACLE. "uzmanlara sor: …" göreve göre 2–3 uzman seçer (PRIME her zaman), her biri ayrı yapay zekâ çağrısı, JARVIS birleştirir; Görevler ekranına adım adım yazılır, cevap vermeyen uzman söylenir. Ayrı programlar değil, aynı modelin ayrı görev tanımları. İnternet araştırması yok |
-| 87 | OFFLINE CORE | Y, C | Telefonun yerel model kapasitesi ölçülmedi; Aşama 7 |
+| 87 | OFFLINE CORE | K, C | 1.10.0: internetsiz Türkçe sesli hesap ("12 artı 5 çarpı 3", "200'ün yüzde 18'i", karekök, üs), not, hatırlatma, alarm, uygulama açma, hafıza, telefonda nesne/yazı tanıma; "internet yokken neler yapabilirsin". RAM ve çekirdek sayısına göre hangi boy yerel modelin uygun olduğunu söyler. Cihaza gömülü dil modeli yok (APK'ya yüzlerce MB ekler), bu yüzden internetsiz sohbet yok |
 | 88 | EMOTION | K | Metinden üslup ipucu; 1.5.0: ses seviyesi ve hızından kaba ipucu (duygu tespiti değil, ses kaydı yok) |
 | 89 | TIME MACHINE | K | 1.7.0: "geçen haftayla karşılaştır": komut, biten görev ve karar sayıları. 1.8.0: iş defterinin gelir-gider ve müşteri kayıtları zaman çizelgesinde. Hedef gerçekleşmesi yok |
-| 90 | IDENTITY | Y, C | Biyometrik doğrulama Aşama 7 |
+| 90 | IDENTITY | K, C | 1.10.0: Güvenlik merkezinde seçilir (varsayılan kapalı): telefonun kendi kilidi (parmak izi, yüz, ekran kilidi) ya da JARVIS PIN'i (4–8 rakam, PBKDF2 ile özet olarak saklanır, 5 yanlışta 5 dk kilit). Kalıcı hafıza silme, kilit/alarm/garaj gibi güvenlik işlemleri ve gizlilik perdesini kaldırma bunu ister. PIN sesle söylenmez, koruma sesle kapatılmaz. Ses ve kulaklık tanıma, güvenilir cihaz listesi yok. Telefonda denenmedi |
 | 91 | REMOTE PC | K, S | 1.9.0: Python yardımcısı, QR eşleştirme, AES-256-GCM, izinli komut/uygulama, iş bitince haber, dosya gönderme, iptal. Uzak masaüstü yok. Bu makinede gerçek yardımcıyla denendi; telefonda denenmedi |
 | 92 | MISSION CONTROL | Ç | 1.4.0: görev kaydı, adım, süre, hata, duraklat/iptal, Görevler ekranı |
 
@@ -115,7 +115,7 @@ Etiketler:
 | 108 | Dinamik arayüz | K | 1.8.0: komuta göre mobilya, iş defteri ya da sonuç ekranı açılır; her görev için yeni arayüz üretmez |
 | 109 | INITIATIVE | K | 1.7.0: "gündemin ne": 3 günden eski bekleyen iş, geliştirilmemiş fikir, tekrar eden hata, yarım görev gibi gerçek kayıtlardan konu açar; aynı konu 24 saatte bir kez, "şimdi değil" denince 6 saat susar, sessiz saatte ve durdurulmuşken konuşmaz. Kendiliğinden araya girme henüz yok |
 | 110 | Merak | K | 1.7.0: hafızada hedef yoksa günde en fazla bir kez hedefini sorar; "şimdi değil" denirse 3 gün sormaz |
-| 111 | JARVIS AR | Y, C | 1.8.0'da eklenmedi: ARCore eklentisi ve ARCore destekli telefonda deneme gerekir. Şimdilik ekranda 3B görünüm |
+| 111 | JARVIS AR | K, C | 1.10.0: ARCore (isteğe bağlı; desteklemeyen telefonda uygulama yine kurulur). Mobilya ekranında "Odada göster (AR)" ya da sesle "odama yerleştir": zemini bulur, dokununca son tasarlanan mobilyayı gerçek mm ölçüsüyle koyar; döndür, kapak rengi (5 renk), önce/sonra. Üst dolap varsayılan 1450 mm yükseğe konur. Ölçek değiştirme düğmesi bilerek yok. Duvar algılama, kapak modeli ve tezgâh değiştirme, ölçü etiketi ve malzeme maliyetinin AR içinde gösterimi yok. Bulutta derlendi; telefonda denenmedi, Samsung SM-A276B'nin ARCore desteği bilinmiyor |
 
 ## 112 · JARVIS SOUL
 | Konu | Durum | Not |
@@ -124,3 +124,15 @@ Etiketler:
 | Bilinç iddiası yok, "efendim" seyrek | Ç | |
 | Doğal ses motoru | K | Sinirsel Türkçe ses; 1.5.0: uzun cevaplar parça parça, sonraki parça önceden hazırlanıyor. Gecikme telefonda ölçülmedi |
 | Sohbet modu | Ç | 1.5.0: "sohbet modunu aç": uyandırma kelimesi olmadan 60 sn pencereler; dinleme süresi ayarı 8/15/30/60 sn |
+
+## Aşama 7 · Performans, pil, güvenlik (1.10.0)
+| Konu | Durum | Not |
+|---|---|---|
+| Pil koruması | K | Pil eşiğin altına inince (varsayılan %20), sistem tasarrufu açıkken ya da pil 45 °C üstündeyken kendiliğinden uyarılar, gece bakımı ve devamlılık yoklaması yavaşlar; şarjda normal. "pil durumu", "pil korumasını yüzde 30 yap" |
+| Küçük APK | Ç | Sürümde ek olarak yalnızca 64 bit ARM (arm64-v8a) APK'sı; çoğu güncel telefon için yeterli |
+| "Her şeyi durdur" kalıcı | Ç | Uygulama yeniden açılınca da durdurulmuş kalır; "devam et" ile açılır |
+| Gizlilik perdesi (eski Code Black) | Ç | Sahte "donanım arızası" ekranı kaldırıldı. Yerine ne olduğunu söyleyen siyah perde; telefonu kilitlemez |
+| Eski akıllı ev cevaplayıcısı | Ç | Home Assistant bağlı değilse ya da komutu onaylamazsa "yapıldı" demez; demo cihaz eklemez |
+| Hava hareketi | Ç | Yakınlık sensörü yoksa "yazılım modunda aktif" demez, çalışmadığını söyler |
+| Yük testi | Ç | Bulutta, sahte servislerle 5.000 karışık komut ve 1.000 modül hatası. Telefon testi değildir |
+| 24 saat kesintisiz çalışma | Y, C | Telefonda yapılmadı; JARVIS 24 saat çalıştığını iddia etmez |
