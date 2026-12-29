@@ -135,28 +135,7 @@ class SmartHomeService extends ChangeNotifier {
       debugPrint('[SmartHomeService] Refresh entities error: $e');
     }
 
-    if (_entities.isEmpty) {
-      // Provide standard default entities for offline/demo configuration
-      _entities.clear();
-      _entities.addAll([
-        const SmartDeviceEntity(
-          entityId: 'light.living_room',
-          friendlyName: 'Salon ışıkları',
-          state: 'off',
-        ),
-        const SmartDeviceEntity(
-          entityId: 'light.desk_lamp',
-          friendlyName: 'Masa lambası',
-          state: 'off',
-        ),
-        const SmartDeviceEntity(
-          entityId: 'scene.cinema_mode',
-          friendlyName: 'Sinema modu sahnesi',
-          state: 'scening',
-        ),
-      ]);
-      notifyListeners();
-    }
+    // 1.10.0: bağlantı yoksa uydurma örnek cihaz gösterilmez; liste boş kalır.
 
     return _entities;
   }
@@ -231,8 +210,18 @@ class SmartHomeService extends ChangeNotifier {
     );
   }
 
+  bool get isConfigured =>
+      SettingsService.instance.homeAssistantUrl.trim().isNotEmpty &&
+      SettingsService.instance.homeAssistantToken.trim().isNotEmpty;
+
+  /// Home Assistant komutu onaylamadıysa başarı söylenmez.
+  String _failText() => isConfigured
+      ? 'Home Assistant komutu onaylamadı ya da cevap vermedi. Işığın durumunu değiştirdiğimi söyleyemem.'
+      : 'Akıllı ev bağlı değil. Cihazlar ekranından Home Assistant adresini ve anahtarını girersen çalışırım.';
+
   /// Interprets natural voice commands for smart home controls.
   Future<String> handleVoiceCommand(String speech) async {
+    if (!isConfigured) return _failText();
     final lower = speech.toLowerCase();
 
     // 0. Turkish commands (verb-last): "ışıkları kapat", "lambayı kıs", "ışıkları yüzde 50 aç", "ışıkları aç"
@@ -248,17 +237,20 @@ class SmartHomeService extends ChangeNotifier {
     final trPct = _extractPercent(tr);
 
     if (tr.contains('kapat') || tr.contains('söndür') || trVerb('kapa|kapatır mısın')) {
-      await turnOff();
+      final ok = await turnOff();
+      if (!ok) return _failText();
       return 'Akıllı ışıklar kapatıldı efendim. Ortam karartıldı.';
     }
     if (trVerb('kıs|kısar mısın|kısın|azalt|azaltır mısın') || tr.contains('loş')) {
       final pct = trPct ?? 20;
-      await turnOn(brightnessPct: pct);
+      final ok = await turnOn(brightnessPct: pct);
+      if (!ok) return _failText();
       return 'Işıkları yüzde $pct seviyesine kıstım efendim.';
     }
     if (trVerb('aç|açar mısın|açın|yak|yakar mısın|yakın') ||
         (trPct != null && (tr.contains('parlaklı') || tr.contains('ışı') || tr.contains('lamba')))) {
-      await turnOn(brightnessPct: trPct);
+      final ok = await turnOn(brightnessPct: trPct);
+      if (!ok) return _failText();
       return trPct != null
           ? 'Işık yüzde $trPct seviyesine ayarlandı efendim. Başka bir isteğin olursa söyle.'
           : 'Akıllı ışıklar açıldı efendim. Her şey normal çalışıyor.';
@@ -274,7 +266,8 @@ class SmartHomeService extends ChangeNotifier {
         }
       }
 
-      await turnOn(brightnessPct: brightness);
+      final ok = await turnOn(brightnessPct: brightness);
+      if (!ok) return _failText();
       return brightness != null
           ? 'Işık yüzde $brightness seviyesine ayarlandı efendim. Başka bir isteğin olursa söyle.'
           : 'Akıllı ışıklar açıldı efendim. Her şey normal çalışıyor.';
@@ -282,7 +275,8 @@ class SmartHomeService extends ChangeNotifier {
 
     // 2. Turn off lights / switches
     if (lower.contains('turn off') || lower.contains('switch off') || lower.contains('lights out')) {
-      await turnOff();
+      final ok = await turnOff();
+      if (!ok) return _failText();
       return 'Akıllı ışıklar kapatıldı efendim. Ortam karartıldı.';
     }
 
@@ -293,12 +287,14 @@ class SmartHomeService extends ChangeNotifier {
       if (match != null) {
         pct = int.tryParse(match.group(1)!) ?? 20;
       }
-      await turnOn(brightnessPct: pct);
+      final ok = await turnOn(brightnessPct: pct);
+      if (!ok) return _failText();
       return 'Odaklanman için ışıkları yüzde $pct seviyesine kıstım efendim.';
     }
 
     // Default toggle
-    await toggle();
+    final ok = await toggle();
+    if (!ok) return _failText();
     return 'Akıllı ev cihazının durumu değiştirildi efendim.';
   }
 

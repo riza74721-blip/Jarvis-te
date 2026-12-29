@@ -160,10 +160,12 @@ class AuthorityCenter {
     audit.add('kullanıcı görevleri yeniden açtı');
   }
 
-  Map<String, dynamic> toJson() => {'grants': _grants.map((e) => e.name).toList()};
+  /// 1.10.0: "her şeyi durdur" uygulama yeniden açılınca da geçerli kalır.
+  Map<String, dynamic> toJson() => {'grants': _grants.map((e) => e.name).toList(), if (_halted) 'halted': true};
 
   void loadJson(Map<String, dynamic>? j) {
     _grants.clear();
+    _halted = j?['halted'] == true;
     for (final n in (j?['grants'] as List? ?? const [])) {
       final k = ActionKind.values.where((e) => e.name == n);
       if (k.isNotEmpty && levelOf(k.first) == AuthorityLevel.predefined) _grants.add(k.first);

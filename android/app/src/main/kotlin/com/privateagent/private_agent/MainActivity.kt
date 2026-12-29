@@ -144,6 +144,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (DeviceBridge.onActivityResult(requestCode, resultCode)) return
         if (requestCode == 7311) {
             pendingArResult?.success(data?.getStringExtra(ArFurnitureActivity.RESULT_KEY) ?: "closed")
             pendingArResult = null
@@ -765,6 +766,23 @@ class MainActivity : FlutterActivity() {
             } catch (e: Exception) {
                 // İçerik günlüğe yazılmaz.
                 result.error("CRYPTO", "Şifreleme hatası", null)
+            }
+        }
+        // Aşama 7: cihaz bilgisi (yalnızca okuma) ve Android'in kendi kimlik doğrulaması.
+        MethodChannel(messenger, "jarvis/device").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "info" -> result.success(DeviceBridge.info(this))
+                    "permissions" -> result.success(DeviceBridge.permissions(this))
+                    "authenticate" -> DeviceBridge.authenticate(
+                        this,
+                        call.argument<String>("title") ?: "JARVIS",
+                        call.argument<String>("subtitle") ?: "",
+                        result)
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("DEVICE", e.javaClass.simpleName, null)
             }
         }
         // AR (madde 111): ARCore uygunluğu ve mobilya yerleştirme ekranı.

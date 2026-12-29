@@ -204,7 +204,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           theme,
           Icons.security_rounded,
           'Siber Savunma ve Nöbetçi Modu',
-          'Hırsızlığa karşı alarm sireni, Code Black acil kilitleme, Wi-Fi cihaz denetimi ve hava sahası radarı.',
+          'Hırsızlığa karşı alarm sireni, ekranı gizleyen gizlilik perdesi, Wi-Fi cihaz denetimi ve hava sahası radarı.',
         ),
         _featureRow(
           theme,

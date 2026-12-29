@@ -52,6 +52,9 @@ import 'stage6_service.dart';
 import '../core/stage6_router.dart';
 import '../screens/stage6/devices_screen.dart';
 import '../screens/stage6/pc_pair_screen.dart';
+import 'stage7_service.dart';
+import '../core/stage7_router.dart';
+import '../screens/stage7/security_center_screen.dart';
 import 'security_alert_service.dart';
 import 'sentry_service.dart';
 import 'settings_service.dart';
@@ -1280,6 +1283,26 @@ class JarvisService extends ChangeNotifier {
       }
     }
 
+    // 0g. Aşama 7: SENTINEL (bağlantı/mesaj güvenliği, cihaz riskleri), kimlik
+    // koruması, internetsiz hesap ve yetenekler, pil koruması.
+    if (CoreServices.instance.ready) {
+      final r7 = await JarvisCore.instance
+          .run('stage7', () => Stage7Service.instance.handle(trimmed), timeout: const Duration(seconds: 20));
+      if (r7 != null) {
+        switch (r7.screen) {
+          case Stage7Screen.security:
+          case Stage7Screen.identity:
+            _openNamed('security_center', (_) => const SecurityCenterScreen());
+          case Stage7Screen.none:
+            break;
+        }
+        await _say(r7.speak);
+        unawaited(CoreServices.instance.onTurn(trimmed, r7.speak));
+        await _startFollowUpListening();
+        return;
+      }
+    }
+
     // 1. Fast cancel / abort check
     if (lower == 'stop' ||
         lower == 'cancel' ||
@@ -1840,9 +1863,10 @@ class JarvisService extends ChangeNotifier {
         await AirGestureService.instance.stop();
         reply = 'Iron Man dokunmasız hava hareketi sensörleri kapatıldı efendim.';
       } else {
-        await AirGestureService.instance.start();
-        reply =
-            'Dokunmasız hava hareketleri devrede efendim. Müziği geçmek için elinizi sallayın, duraklatmak için avucunuzu ekranın üstünde tutun, anında ekran görüntüsü için iki kez sallayın.';
+        final armed = await AirGestureService.instance.start();
+        reply = !armed
+            ? 'Bu telefonda yakınlık sensörüne ulaşamadım, hava hareketleri çalışmıyor.'
+            : 'Dokunmasız hava hareketleri devrede efendim. Müziği geçmek için elinizi sallayın, duraklatmak için avucunuzu ekranın üstünde tutun, anında ekran görüntüsü için iki kez sallayın.';
       }
       _lastJarvisSpeech = reply;
       _phase = JarvisPhase.speaking;
@@ -1945,7 +1969,7 @@ class JarvisService extends ChangeNotifier {
     }
 
     // -----------------------------------------------------------------
-    // Superpower 4: 🎭 "Code Black" / Deceptive Lockout Screen
+    // Gizlilik perdesi (eski "Code Black"; artık sahte arıza ekranı yok)
     // -----------------------------------------------------------------
     if (lower.contains('code black') ||
         lower.contains('deceptive lockout') ||
@@ -1954,7 +1978,7 @@ class JarvisService extends ChangeNotifier {
         lower.contains('kod siyah') ||
         lower.contains('acil kilit')) {
       _phase = JarvisPhase.thinking;
-      _statusMessage = 'CODE BLACK // DONANIM KİLİDİ';
+      _statusMessage = 'GİZLİLİK PERDESİ';
       notifyListeners();
       await CodeBlackService.instance.arm();
       _phase = JarvisPhase.idle;
@@ -3702,9 +3726,10 @@ Sonsuz yolun hâkimi olur.
           await AirGestureService.instance.stop();
           gestureReply = 'Iron Man dokunmasız hava hareketi sensörleri kapatıldı efendim.';
         } else {
-          await AirGestureService.instance.start();
-          gestureReply =
-              'Dokunmasız hava hareketleri devrede efendim. Parça geçmek için ekranın üstünde elinizi sallayın, duraklatmak için avucunuzu tutun, anında ekran görüntüsü için iki kez sallayın.';
+          final armed = await AirGestureService.instance.start();
+          gestureReply = !armed
+              ? 'Bu telefonda yakınlık sensörüne ulaşamadım, hava hareketleri çalışmıyor.'
+              : 'Dokunmasız hava hareketleri devrede efendim. Parça geçmek için ekranın üstünde elinizi sallayın, duraklatmak için avucunuzu tutun, anında ekran görüntüsü için iki kez sallayın.';
         }
         _lastJarvisSpeech = gestureReply;
         _phase = JarvisPhase.speaking;
@@ -3739,7 +3764,7 @@ Sonsuz yolun hâkimi olur.
 
       case JarvisIntentType.codeBlack:
         _phase = JarvisPhase.thinking;
-        _statusMessage = 'CODE BLACK // DONANIM KİLİDİ';
+        _statusMessage = 'GİZLİLİK PERDESİ';
         notifyListeners();
         await CodeBlackService.instance.arm();
         _phase = JarvisPhase.idle;

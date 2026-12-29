@@ -82,6 +82,10 @@ class CoreServices extends ChangeNotifier {
   late MemoryPersistence stage4Store;
   late MemoryPersistence stage5Store;
   late MemoryPersistence stage6Store;
+  late MemoryPersistence stage7Store;
+
+  /// Pil koruması devredeyken true: isteğe bağlı arka plan döngüleri bekler.
+  bool lowPower = false;
 
   /// Her konuşma turundan sonra çağrılır (ör. bilgisayara devamlılık özeti).
   final List<void Function(String user, String assistant)> turnListeners = [];
@@ -131,6 +135,7 @@ class CoreServices extends ChangeNotifier {
       stage4Store = SecurePersistence(store, 'stage4');
       stage5Store = SecurePersistence(store, 'stage5');
       stage6Store = SecurePersistence(store, 'stage6');
+      stage7Store = SecurePersistence(store, 'stage7');
     } catch (e) {
       // Şifreli depo açılamazsa yalnızca bu oturum için bellekte çalış.
       errors.record('core.store', e);
@@ -141,6 +146,7 @@ class CoreServices extends ChangeNotifier {
       stage4Store = InMemoryPersistence();
       stage5Store = InMemoryPersistence();
       stage6Store = InMemoryPersistence();
+      stage7Store = InMemoryPersistence();
     }
     try {
       authority.loadJson(_decodeMap(prefs.getString(_kAuthority)));
@@ -271,6 +277,7 @@ class CoreServices extends ChangeNotifier {
   /// Tek komutla her şeyi durdurur. Durdurucular uygulama açılışında bağlanır.
   Future<String> stopEverything() async {
     final n = authority.stopAll();
+    await _saveAuthority();
     final cancelled = ready ? await missions.cancelAll() : 0;
     notifyListeners();
     return 'Durdurdum. ${cancelled > 0 ? '$cancelled görev iptal edildi. ' : ''}'
@@ -278,8 +285,15 @@ class CoreServices extends ChangeNotifier {
         'Yeniden açmak için "görevlere devam et" de.${n == 0 ? '' : ''}';
   }
 
+  Future<void> _saveAuthority() async {
+    try {
+      (await SharedPreferences.getInstance()).setString(_kAuthority, jsonEncode(authority.toJson()));
+    } catch (_) {}
+  }
+
   String resumeEverything() {
     authority.resume();
+    unawaited(_saveAuthority());
     for (final h in resumeHandlers) {
       try {
         h();

@@ -62,22 +62,23 @@ class AirGestureService extends ChangeNotifier {
   Future<bool> start() async {
     try {
       final res = await _channel.invokeMethod<bool>('startAirGestures');
-      _isEnabled = res ?? true;
+      _isEnabled = res == true;
       _statusMessage = _isEnabled
           ? 'Yakınlık sensörü aktif. Kontrol için elini salla ya da ekranın üstünde tut.'
-          : 'Yakınlık sensörü yok. Simüle hareketler hazır.';
+          : 'Bu telefonda yakınlık sensörüne ulaşamadım; hava hareketleri çalışmaz.';
       notifyListeners();
       if (_voiceFeedback) {
-        unawaited(EdgeTtsService.instance.speak(
-          'Dokunmasız hava hareketleri devrede efendim. Sensörler ekranın üstünü izliyor.',
-        ));
+        unawaited(EdgeTtsService.instance.speak(_isEnabled
+            ? 'Dokunmasız hava hareketleri devrede. Sensör ekranın üstünü izliyor.'
+            : 'Yakınlık sensörüne ulaşamadım, hava hareketleri çalışmaz.'));
       }
       return _isEnabled;
     } catch (_) {
-      _isEnabled = true; // allow software simulation
-      _statusMessage = 'Hava hareketleri yazılım modunda aktif.';
+      // 1.10.0: sensör yokken "yazılım modunda aktif" denmez.
+      _isEnabled = false;
+      _statusMessage = 'Yakınlık sensörü açılamadı; hava hareketleri kapalı.';
       notifyListeners();
-      return true;
+      return false;
     }
   }
 

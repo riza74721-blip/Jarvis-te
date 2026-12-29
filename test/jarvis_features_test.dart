@@ -546,20 +546,14 @@ void main() {
       await recorder.deleteSkill(skill.id);
     });
 
-    test('Smart Home Service parses voice commands and configures payloads', () async {
+    test('Eski akıllı ev servisi bağlantı yokken başarı söylemez (1.10.0)', () async {
       final smartHome = SmartHomeService.instance;
-
-      final turnOnReply = await smartHome.handleVoiceCommand('turn on the living room light at 80%');
-      expect(turnOnReply, contains('yüzde 80'));
-
-      final turnOffReply = await smartHome.handleVoiceCommand('turn off the lights');
-      expect(turnOffReply, contains('kapatıldı'));
-
-      final dimReply = await smartHome.handleVoiceCommand('dim the lights to 15%');
-      expect(dimReply, contains('yüzde 15'));
-
-      final defaultReply = await smartHome.handleVoiceCommand('toggle smart light');
-      expect(defaultReply, contains('değiştirildi'));
+      for (final cmd in ['turn on the living room light at 80%', 'turn off the lights', 'dim the lights to 15%', 'toggle smart light', 'ışıkları kapat']) {
+        final reply = await smartHome.handleVoiceCommand(cmd);
+        expect(reply, contains('bağlı değil'), reason: cmd);
+        expect(reply.contains('kapatıldı') || reply.contains('değiştirildi') || reply.contains('ayarlandı'), isFalse, reason: cmd);
+      }
+      expect(await smartHome.refreshEntities(), isEmpty);
     });
 
     test('Commute & Traffic Service calculates duration, congestion, and departure buffer', () async {
@@ -877,7 +871,7 @@ void main() {
       expect(PolyglotDiplomatService.supportedLanguages.contains('German'), isTrue);
     });
 
-    test('4. Code Black Deceptive Lockout arms, records intruder breaches, and verifies voice override', () async {
+    test('4. Gizlilik perdesi açılır, dokunuşları sayar, koruma kapalıyken sesle kalkar', () async {
       final black = CodeBlackService.instance;
       await black.arm();
       expect(black.isArmed, isTrue);

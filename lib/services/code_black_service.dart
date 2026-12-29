@@ -4,12 +4,13 @@ import 'package:flutter/services.dart';
 import '../app.dart';
 import '../screens/security/code_black_screen.dart';
 import 'edge_tts_service.dart';
+import 'stage7_service.dart';
 
-/// 🎭 "Code Black" — Deceptive Hardware Lockout & Anti-Prying Service
+/// Gizlilik perdesi (eski adı "Code Black").
 ///
-/// Simulates a catastrophic hardware failure / military kernel panic screen
-/// to prevent snooping friends or unauthorized individuals from touching the phone.
-/// Can be disarmed only via a secret voice override passphrase or hidden 4-tap corner sequence.
+/// Ekrandakini siyah bir perdeyle gizler. Telefonu kilitlemez, donanım arızası
+/// taklidi yapmaz. Kimlik koruması açıksa perde sesle kaldırılamaz: ekrandaki
+/// düğmeye basılı tutup telefon kilidi ya da PIN ile doğrulamak gerekir.
 class CodeBlackService extends ChangeNotifier {
   CodeBlackService._();
   static final CodeBlackService instance = CodeBlackService._();
@@ -22,18 +23,12 @@ class CodeBlackService extends ChangeNotifier {
     'override alpha',
     'stand down jarvis',
     'stand down',
-    'riza protocol',
-    'riza protokolu',
-    'rıza protokolü',
     'jarvis override',
     'alpha protocol',
     'disarm',
     'cancel lockdown',
     'stop code black',
     'emergency override',
-    'riza',
-    'rıza',
-    'unlock',
     // Turkish passphrases
     'alfa iptal',
     'alfa geçersiz',
@@ -72,7 +67,7 @@ class CodeBlackService extends ChangeNotifier {
     }
 
     unawaited(EdgeTtsService.instance.speak(
-      'Code Black başlatıldı. Donanım yalıtımı devrede. Kapatmak için "alfa iptal" de ya da acil durum iptaline dokun.',
+      'Gizlilik perdesi açıldı. Telefonu kilitlemez, yalnızca ekranı gizler. Kaldırmak için düğmeye basılı tut.',
     ));
   }
 
@@ -85,7 +80,7 @@ class CodeBlackService extends ChangeNotifier {
     HapticFeedback.mediumImpact();
 
     unawaited(EdgeTtsService.instance.speak(
-      'Code Black kapatıldı. Kimlik doğrulandı. Tekrar hoş geldin efendim.',
+      'Gizlilik perdesi kaldırıldı.',
     ));
   }
 
@@ -96,8 +91,10 @@ class CodeBlackService extends ChangeNotifier {
     HapticFeedback.vibrate();
   }
 
-  /// Checks if spoken phrase contains secret disarm passphrase.
+  /// Sesle kaldırma yalnızca kimlik koruması kapalıyken çalışır: ses tek
+  /// başına yetki sayılmaz.
   bool checkVoiceDisarm(String spokenText) {
+    if (Stage7Service.instance.identity.enabled) return false;
     final lower = spokenText.toLowerCase();
     final trLower = _normTr(spokenText);
     for (final pass in disarmPassphrases) {

@@ -26,8 +26,9 @@ import '../../widgets/arc_reactor_charging_dialog.dart';
 import '../../widgets/network_audit_dialog.dart';
 import '../../widgets/optical_solver_dialog.dart';
 import '../../widgets/polyglot_diplomat_dialog.dart';
-import '../security/code_black_screen.dart';
 import 'permissions_screen.dart';
+import '../../core/authority.dart';
+import '../../services/stage7_service.dart';
 
 /// Dedicated configuration suite for all J.A.R.V.I.S. autonomous capabilities:
 /// - Always-On Voice & Speech Synthesis
@@ -1333,12 +1334,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 8),
 
-            // 4. Code Black Deceptive Lockout
+            // 4. Gizlilik perdesi
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.lock_person_outlined, color: Colors.redAccent),
-              title: const Text('"Code Black" Yanıltıcı Kilit'),
-              subtitle: const Text('Ciddi bir sistem çökmesi taklidi yapar. Kilidi açmak için: sağ üst köşeye 4 kez dokun ya da sesli komut ver'),
+              title: const Text('Gizlilik perdesi'),
+              subtitle: const Text('Ekranı siyah bir perdeyle gizler, telefonu kilitlemez. Kaldırmak için düğmeye basılı tut; kimlik koruması açıksa doğrulama istenir.'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red.withValues(alpha: 0.18),
@@ -1347,11 +1348,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 ),
                 onPressed: () {
                   CodeBlackService.instance.arm();
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const CodeBlackScreen()),
-                  );
                 },
-                child: const Text('Kilidi Kur'),
+                child: const Text('Perdeyi aç'),
               ),
             ),
             const SizedBox(height: 8),
@@ -2481,6 +2479,17 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             onPressed: () async {
               Navigator.of(ctx).pop();
+              // Kalıcı silme: kimlik koruması açıksa önce telefon kilidi ya da PIN.
+              final ok = await Stage7Service.instance
+                  .confirmIdentity(ActionKind.permanentDelete, 'Tüm sohbet hafızasını sil');
+              if (!ok) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Kimliğini doğrulayamadım, hafızayı silmedim.')),
+                  );
+                }
+                return;
+              }
               await ConversationalMemoryService.instance.wipeAll();
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(

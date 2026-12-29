@@ -59,6 +59,8 @@ class ProactiveAgentService extends ChangeNotifier {
   void startProactiveMonitor({Duration interval = const Duration(seconds: 45)}) {
     _monitorTimer?.cancel();
     _monitorTimer = Timer.periodic(interval, (_) {
+      // Aşama 7: pil koruması devredeyken kendiliğinden uyarı turu atlanır.
+      if (CoreServices.instance.lowPower) return;
       unawaited(checkAndTriggerProactiveAlert());
     });
   }

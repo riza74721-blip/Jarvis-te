@@ -527,7 +527,7 @@ class _CommSettingsScreenState extends State<CommSettingsScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text(
                   '${m.name}: ${moduleStateLabels[m.state]}'
-                  '${m.plannedVersion != null && m.state != ModuleState.working ? ' (hedef ${m.plannedVersion})' : ''}'
+                  '${m.plannedVersion != null && m.state != ModuleState.working ? ' (${m.plannedVersion == 'sonraki' ? 'sonraki sürümlere kaldı' : 'hedef ${m.plannedVersion}'})' : ''}'
                   '${m.note.isEmpty ? '' : ' · ${m.note}'}',
                   style: TextStyle(
                     color: switch (m.state) {

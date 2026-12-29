@@ -24,15 +24,25 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - run: flutter build apk --release
+      # 1.10.0: yalnızca 64 bit ARM telefonlar için daha küçük APK (çoğu güncel telefon).
+      - run: |
+          cp build/app/outputs/flutter-apk/app-release.apk /tmp/app-release.apk
+          flutter build apk --release --split-per-abi --target-platform android-arm64
+          cp /tmp/app-release.apk build/app/outputs/flutter-apk/app-release.apk
+          ls -la build/app/outputs/flutter-apk/
       - uses: actions/upload-artifact@v4
         with:
           name: JARVIS-TR-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
       - name: APK'yı sürüm olarak ekle
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.9.0-tr-${{ github.run_number }}
+          tag_name: v1.10.0-tr-${{ github.run_number }}
           name: JARVIS Türkçe ${{ github.run_number }}
           prerelease: true
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk

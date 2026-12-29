@@ -29,6 +29,7 @@ import '../settings/settings_screen.dart';
 import '../stage5/business_screen.dart';
 import '../stage5/furniture_screen.dart';
 import '../stage6/devices_screen.dart';
+import '../stage7/security_center_screen.dart';
 
 /// Main screen: live task transcript, task input with voice, overlay toggle.
 class HomeScreen extends StatefulWidget {
@@ -490,6 +491,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(MaterialPageRoute(
                     settings: const RouteSettings(name: 'devices'), builder: (_) => const DevicesScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.shield_outlined, color: Color(0xFF00E5FF)),
+              title: const Text('Güvenlik merkezi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text('Cihaz riskleri, kimlik koruması, pil, internetsiz', style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(MaterialPageRoute(
+                    settings: const RouteSettings(name: 'security_center'), builder: (_) => const SecurityCenterScreen()));
               },
             ),
             ListTile(

@@ -22,6 +22,7 @@ import 'services/notes_knowledge_service.dart';
 import 'services/stage4_service.dart';
 import 'services/stage5_service.dart';
 import 'services/stage6_service.dart';
+import 'services/stage7_service.dart';
 import 'services/todo_service.dart';
 
 Future<void> main() async {
@@ -66,6 +67,11 @@ Future<void> main() async {
     await Stage6Service.instance.init();
   } catch (e) {
     debugPrint('[main] Aşama 6 başlatılamadı: ${e.runtimeType}');
+  }
+  try {
+    await Stage7Service.instance.init();
+  } catch (e) {
+    debugPrint('[main] Aşama 7 başlatılamadı: ${e.runtimeType}');
   }
 
   if (settings.jarvisAlwaysOn) {

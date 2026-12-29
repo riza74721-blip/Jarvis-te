@@ -80,7 +80,10 @@ class Stage4Service extends ChangeNotifier implements Stage4Port {
     await save();
     // Gece bakımı: uygulama açıkken 15 dakikada bir koşulları kontrol eder.
     _dreamTimer?.cancel();
-    _dreamTimer = Timer.periodic(const Duration(minutes: 15), (_) => unawaited(maybeDream()));
+    _dreamTimer = Timer.periodic(const Duration(minutes: 15), (_) {
+      if (CoreServices.instance.lowPower) return; // Aşama 7: pil koruması
+      unawaited(maybeDream());
+    });
   }
 
   // ------------------------------------------------------------ kayıt

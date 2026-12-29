@@ -40,6 +40,10 @@ abstract class Stage6Port {
   Future<bool> haCall(HaCall c);
   AuthorityDecision check(ActionKind k);
 
+  /// 1.10.0 (IDENTITY): kritik işlemde sözlü "evet"e ek olarak telefonun
+  /// kilidi ya da JARVIS PIN'i. Koruma kapalıysa hemen true döner.
+  Future<bool> confirmIdentity(ActionKind k, String what);
+
   PcPairing? get pc;
   PcLinkClient? pcClient();
   Future<void> unpair();
@@ -462,7 +466,7 @@ class Stage6Router {
     }
     if (calls.isEmpty) return Stage6Reply('${targets.first.name} bu işlemi desteklemiyor.');
 
-    Future<String> run() async {
+    Future<String> Function() run = () async {
       final ok = <String>[];
       final bad = <String>[];
       for (final (e, c) in calls) {
@@ -470,9 +474,19 @@ class Stage6Router {
       }
       if (bad.isEmpty) return ok.join(' ');
       return '${ok.join(' ')} ${bad.join(', ')} için Home Assistant işlemi kabul etmedi.'.trim();
-    }
+    };
 
     final security = calls.any((x) => x.$1.isSecurity);
+    if (security) {
+      final plain = run;
+      // Ses tek başına yetki vermez: "evet"ten sonra kimlik doğrulaması da istenir.
+      run = () async {
+        if (!await port.confirmIdentity(ActionKind.securityChange, calls.map((x) => x.$1.name).join(', '))) {
+          return 'Kimliğini doğrulayamadım, güvenlik işlemini yapmadım.';
+        }
+        return plain();
+      };
+    }
     final d = port.check(security ? ActionKind.securityChange : ActionKind.smartHome);
     if (!d.allowed && !d.needsConfirmation) return Stage6Reply(d.reason);
     if (security || d.needsConfirmation) {

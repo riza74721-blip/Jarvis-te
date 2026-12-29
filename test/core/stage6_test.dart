@@ -120,6 +120,14 @@ class FakePort implements Stage6Port {
     return haAccepts;
   }
 
+  bool identityOk = true;
+  int identityAsked = 0;
+  @override
+  Future<bool> confirmIdentity(ActionKind k, String what) async {
+    identityAsked++;
+    return identityOk;
+  }
+
   @override
   AuthorityDecision check(ActionKind k) {
     final a = AuthorityCenter();
@@ -408,6 +416,33 @@ void main() {
       final no = await r.handle('hayır');
       expect(no!.speak, contains('yapmadım'));
       expect(p.calls, isEmpty);
+    });
+
+    test('1.10.0: güvenlik işleminde "evet" yetmez, kimlik doğrulaması da istenir', () async {
+      final p = FakePort()
+        ..ha = true
+        ..granted = true
+        ..identityOk = false;
+      final r = Stage6Router(p);
+      await r.handle('ön kapıyı kilitle');
+      final no = await r.handle('evet');
+      expect(p.identityAsked, 1);
+      expect(p.calls, isEmpty);
+      expect(no!.speak, contains('doğrulayamadım'));
+      p.identityOk = true;
+      await r.handle('ön kapıyı kilitle');
+      await r.handle('evet');
+      expect(p.identityAsked, 2);
+      expect(p.calls, hasLength(1));
+    });
+
+    test('güvenlik dışı akıllı ev işleminde kimlik sorulmaz', () async {
+      final p = FakePort()
+        ..ha = true
+        ..granted = true;
+      final r = Stage6Router(p);
+      await r.handle('mutfağın ışığını kapat');
+      expect(p.identityAsked, 0);
     });
 
     test('birden fazla cihaz uyarsa tahmin etmez', () async {

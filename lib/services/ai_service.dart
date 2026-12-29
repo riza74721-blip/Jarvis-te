@@ -276,7 +276,7 @@ class JarvisIntent {
       );
     }
 
-    // 0i. Code Black Deceptive Lockout check
+    // 0i. Gizlilik perdesi (eski Code Black)
     if (lower.contains('code black') ||
         lower.contains('deceptive lockout') ||
         lower.contains('kernel panic screen') ||
@@ -284,7 +284,7 @@ class JarvisIntent {
         trAny(['kod siyah', 'kara kod', 'acil kilit'])) {
       return JarvisIntent(
         type: JarvisIntentType.codeBlack,
-        spoken: 'Code Black yanıltıcı kilit protokolü devreye giriyor.',
+        spoken: 'Gizlilik perdesini açıyorum. Telefonu kilitlemez, ekranı gizler.',
         toolArg: command,
       );
     }
@@ -1206,7 +1206,7 @@ AVAILABLE PROTOCOLS & TOOLS:
 - "air_gestures": Control phone in mid-air via optical proximity sensor (skip songs, pause, screenshot).
 - "charging_telemetry": Real-time Arc Reactor battery wattage, voltage, temperature, and charging HUD.
 - "polyglot_diplomat": Live two-way voice translation between languages.
-- "code_black": Deceptive security lockout screen simulating critical hardware/kernel panic.
+- "code_black": Privacy curtain: a black screen that hides what is on the display (it does not lock the phone).
 - "floating_copilot": Universal floating Arc Reactor bubble assistant with on-screen context triage.
 - "airspace_radar": Live overhead aircraft and ISS satellite orbital radar tracking.
 - "multi_task_dump": Deconstruct chaotic multi-sentence stream-of-consciousness dump into parallel tasks.

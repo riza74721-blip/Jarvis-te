@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import '../core/atlas.dart';
 import '../core/authority.dart';
 import '../core/core_services.dart';
+import 'stage7_service.dart';
 import '../core/home_control.dart';
 import '../core/pc_link.dart';
 import '../core/stage6_router.dart';
@@ -161,6 +162,9 @@ class Stage6Service extends ChangeNotifier implements Stage6Port {
 
   @override
   AuthorityDecision check(ActionKind k) => CoreServices.instance.authority.check(k);
+
+  @override
+  Future<bool> confirmIdentity(ActionKind k, String what) => Stage7Service.instance.confirmIdentity(k, what);
 
   // ------------------------------------------------------------ gemiler (AIS)
 
@@ -333,7 +337,13 @@ class Stage6Service extends ChangeNotifier implements Stage6Port {
     _inboxTimer?.cancel();
     _inboxTimer = null;
     if (_continuity && _pc != null) {
-      _inboxTimer = Timer.periodic(const Duration(seconds: 10), (_) => unawaited(pullInboxNow()));
+      // Pil koruması devredeyken bilgisayar kutusu 10 sn yerine 60 sn'de bir okunur.
+      var tick = 0;
+      _inboxTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+        tick++;
+        if (CoreServices.instance.lowPower && tick % 6 != 0) return;
+        unawaited(pullInboxNow());
+      });
     }
   }
 
