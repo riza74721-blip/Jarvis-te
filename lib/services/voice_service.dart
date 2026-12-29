@@ -201,6 +201,9 @@ class VoiceService {
 
   /// Starts native continuous speech recognition.
   /// [onResult] receives primary recognized words, isFinal, and N-best candidates.
+  /// Konuşma tanıma dili. Canlı tercüman karşı tarafın sırasında değiştirir.
+  String recognitionLocale = 'tr-TR';
+
   Future<bool> startListening({
     required void Function(String words, bool isFinal, List<String> candidates) onResult,
     bool continuous = true,
@@ -216,6 +219,7 @@ class VoiceService {
       await _nativeSpeechChannel.invokeMethod('startListening', {
         'continuous': continuous,
         'manual': manual,
+        'locale': recognitionLocale,
       });
       _listening = true;
       listeningNotifier.value = true;

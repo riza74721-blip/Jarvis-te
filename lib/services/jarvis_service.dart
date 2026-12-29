@@ -58,10 +58,22 @@ import 'vision_perception_service.dart';
 import 'voice_service.dart';
 import 'workflow_service.dart';
 import '../comm/comm_service.dart';
+import '../comm/turkish_text.dart';
 import '../core/jarvis_core.dart';
 import '../core/core_services.dart';
 import '../core/speech_session.dart';
 import '../core/voice_cue.dart';
+import '../core/stage3_router.dart';
+import '../core/screen_marking.dart';
+import '../core/conversation_insight.dart';
+import '../core/live_translator.dart';
+import '../screens/vision/live_translator_screen.dart';
+import 'live_translator_service.dart';
+import '../comm/native_comm.dart';
+import '../screens/vision/live_vision_screen.dart';
+import 'live_vision_service.dart';
+import 'camera_center_service.dart';
+import '../screens/vision/camera_center_screen.dart';
 import '../comm/live_awareness.dart' show LiveCommand;
 
 /// Active operational phase of JARVIS.
@@ -195,6 +207,13 @@ class JarvisService extends ChangeNotifier {
     if (!authority.halted) ProactiveAgentService.instance.startProactiveMonitor();
     authority.registerStopHandler(() => ProactiveAgentService.instance.stopProactiveMonitor());
     CoreServices.instance.resumeHandlers.add(() => ProactiveAgentService.instance.startProactiveMonitor());
+    // Aşama 3: "her şeyi durdur" canlı kamerayı ve izlemeyi de kapatır.
+    authority.registerStopHandler(() => unawaited(LiveVisionService.instance.close()));
+    authority.registerStopHandler(() => LiveTranslatorService.instance.stop());
+    LiveVisionService.instance.alerts.listen((a) {
+      if (CoreServices.instance.authority.halted) return;
+      unawaited(_say(a));
+    });
 
     _voice.soundLevel.addListener(() {
       _soundLevel = _voice.soundLevel.value;
@@ -622,6 +641,147 @@ class JarvisService extends ChangeNotifier {
     return false;
   }
 
+  Stage3Router? _stage3Router;
+  Stage3Router get _stage3 => _stage3Router ??= Stage3Router(
+        vision: LiveVisionService.instance,
+        places: CoreServices.instance.places,
+        negotiation: CoreServices.instance.negotiation,
+        headset: () => NativeComm.instance.headsetConnected(),
+        cameras: CoreServices.instance.cameras,
+        lookAtCamera: CameraCenterService.instance.look,
+      );
+
+  Future<void> _deliverStage3(String said, Stage3Reply r) async {
+    if (r.openScreen) _openLiveVision();
+    if (r.openCameras) _openNamed('camera_center', (_) => const CameraCenterScreen());
+    _lastJarvisSpeech = r.display;
+    _phase = JarvisPhase.speaking;
+    _statusMessage = 'JARVIS GÖZ';
+    notifyListeners();
+    await _voice.speak(r.speak, track: false);
+    unawaited(CoreServices.instance.onTurn(said, r.display));
+    await _startFollowUpListening();
+  }
+
+  /// Ekranda işaretleme ve sohbet gözlemi. Komut değilse null.
+  Future<String?> _handleMarkOrInsight(String text) async {
+    final mark = parseMarkCommand(text);
+    if (mark != null) {
+      final scr = ScreenAutomationService.instance;
+      if (mark.clear) {
+        await scr.clearMark();
+        return 'İşaretleri kaldırdım.';
+      }
+      if (!await scr.isServiceEnabled()) {
+        return 'Ekranda işaretlemek için erişilebilirlik iznini açman gerekiyor.';
+      }
+      final r = await scr.markText(mark.target, shape: mark.shapeKey);
+      return r == null
+          ? 'Ekranda "${mark.target}" yazan bir öğe bulamadım, o yüzden işaretlemedim.'
+          : 'İşaretledim. Birkaç saniye ekranda kalacak.';
+    }
+    final who = parseInsightTarget(trFold(text).replaceAll(RegExp("[’'`´]"), ' ').replaceAll(RegExp(r'\s+'), ' ').trim());
+    if (who == null) return null;
+    final repo = CommService.instance.repo;
+    if (!repo.loaded) await repo.load();
+    final hits = repo.profiles.values.where((p) => trFold(p.displayName).contains(who)).toList();
+    if (hits.isEmpty) {
+      return 'Bu isimle içe aktarılmış bir sohbet bulamadım. Ayarlardan sohbet dosyasını içe aktarabilirsin.';
+    }
+    if (hits.length > 1) {
+      final names = hits.take(4).map((p) => p.displayName).join(', ');
+      return 'Bu isimde birden fazla kişi var: $names. Hangisi olduğunu tam adıyla söyler misin?';
+    }
+    final p = hits.first;
+    final arch = await repo.loadArchive(p.key);
+    final stats = analyzeConversation(arch, (s) => repo.ownerNames.contains(s));
+    return statsSummary(p.displayName, stats);
+  }
+
+  void _openLiveVision() => _openNamed('live_vision', (_) => const LiveVisionScreen());
+
+
+  Future<bool> _handleTranslator(String text) async {
+    final tr = LiveTranslatorService.instance;
+    final cmd = parseTranslatorCommand(text);
+    if (cmd != null) {
+      switch (cmd.kind) {
+        case TranslatorCmdKind.start:
+          final msg = tr.start(cmd.other);
+          _chatMode = true;
+          _openNamed('live_translator', (_) => const LiveTranslatorScreen());
+          await _say(cmd.other == null ? '$msg Başka dil için "karşı taraf Almanca" diyebilirsin.' : msg);
+          await _startFollowUpListening();
+          return true;
+        case TranslatorCmdKind.stop:
+          _chatMode = false;
+          await _say(tr.stop());
+          _standDown();
+          return true;
+        case TranslatorCmdKind.swapTurn:
+          if (!tr.active) return false;
+          tr.setTurn(Speaker.other);
+          await _startFollowUpListening();
+          return true;
+        case TranslatorCmdKind.setOther:
+          if (!tr.active) return false;
+          tr.setOther(cmd.other!);
+          await _say('Karşı taraf ${cmd.other!.tr}.');
+          await _startFollowUpListening();
+          return true;
+      }
+    }
+    if (!tr.active) return false;
+    _phase = JarvisPhase.thinking;
+    _statusMessage = 'TERCÜME';
+    notifyListeners();
+    final line = await tr.translate(text);
+    if (line == null) {
+      await _say('Bunu çeviremedim, tekrar eder misin?');
+    } else {
+      _lastJarvisSpeech = line.translated;
+      _phase = JarvisPhase.speaking;
+      notifyListeners();
+      if (line.speaker == Speaker.me) {
+        await tr.speakForeign(line.translated, tr.state.other);
+      } else {
+        await _voice.speak(line.translated, track: false);
+      }
+    }
+    await _startFollowUpListening();
+    return true;
+  }
+
+  void _openNamed(String name, WidgetBuilder builder) {
+    try {
+      final nav = PrivateAgentApp.navigatorKey.currentState;
+      if (nav == null || !nav.context.mounted) return;
+      var already = false;
+      nav.popUntil((route) {
+        if (route.settings.name == name) already = true;
+        return true;
+      });
+      if (!already) nav.push(MaterialPageRoute(settings: RouteSettings(name: name), builder: builder));
+    } catch (e) {
+      debugPrint('[JarvisService] ekran açılamadı: $e');
+    }
+  }
+
+  Future<void> stopTranslatorFromScreen() async {
+    _chatMode = false;
+    await _say(LiveTranslatorService.instance.stop());
+    _standDown();
+  }
+
+  /// Kamera ekranındaki düğmelerin cevabı.
+  Future<void> speakFromScreen(String text) => _say(text);
+
+  /// Kamera ekranındaki mikrofon düğmesi.
+  Future<void> startListeningFromScreen() async {
+    _wakeUp();
+    await startListening(manual: true);
+  }
+
   /// Toggles speech recognition manually via the UI.
   Future<void> toggleListening() async {
     if (_phase == JarvisPhase.listening) {
@@ -997,6 +1157,9 @@ class JarvisService extends ChangeNotifier {
     // 0a. Doğal konuşma kesintisi ve sohbet modu (Madde 104).
     if (await _handleConversationControl(trimmed)) return;
 
+    // 0a2. Canlı iki yönlü tercüman (Madde 83, 96).
+    if (await _handleTranslator(trimmed)) return;
+
     // Turkish-aware lowercase, folded to ASCII (ç→c, ı→i, ş→s, ğ→g, ö→o, ü→u)
     // so Turkish commands match whatever casing/diacritics the recognizer
     // returns. English matching is unaffected. Turkish keywords below are
@@ -1016,6 +1179,24 @@ class JarvisService extends ChangeNotifier {
       unawaited(CoreServices.instance.onTurn(trimmed, coreReply));
       await _startFollowUpListening();
       return;
+    }
+
+    // 0b2. Ekranda işaretleme (95) ve içe aktarılmış sohbet gözlemi (76).
+    final markOrInsight = await _handleMarkOrInsight(trimmed);
+    if (markOrInsight != null) {
+      await _say(markOrInsight);
+      unawaited(CoreServices.instance.onTurn(trimmed, markOrInsight));
+      await _startFollowUpListening();
+      return;
+    }
+
+    // 0c. Aşama 3: canlı kamera, mobilyacı ölçüleri, eşyaların yeri, pazarlık.
+    if (CoreServices.instance.ready) {
+      final r3 = await JarvisCore.instance.run('stage3', () => _stage3.handle(trimmed), timeout: const Duration(seconds: 60));
+      if (r3 != null) {
+        await _deliverStage3(trimmed, r3);
+        return;
+      }
     }
 
     // 1. Fast cancel / abort check
@@ -1049,6 +1230,15 @@ class JarvisService extends ChangeNotifier {
         await _startFollowUpListening();
       }
       return;
+    }
+
+    // 1c. Kamera açıkken görüntüye işaret eden soru (Madde 41).
+    if (LiveVisionService.instance.isOpen && CoreServices.instance.ready) {
+      final rv = await JarvisCore.instance.run('stage3', () => _stage3.visualFallback(trimmed), timeout: const Duration(seconds: 60));
+      if (rv != null) {
+        await _deliverStage3(trimmed, rv);
+        return;
+      }
     }
 
     // 2. Stand down / Sleep commands

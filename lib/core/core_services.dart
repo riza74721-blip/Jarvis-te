@@ -11,9 +11,12 @@ import '../comm/secure_store.dart';
 import '../services/conversational_memory_service.dart';
 import '../services/settings_service.dart';
 import 'authority.dart';
+import 'camera_center.dart';
 import 'core_commands.dart';
 import 'deep_memory.dart';
 import 'mission_control.dart';
+import 'negotiation.dart';
+import 'spatial_memory.dart';
 import 'notification_policy.dart';
 import 'soul.dart';
 import 'stability.dart';
@@ -70,6 +73,12 @@ class CoreServices extends ChangeNotifier {
 
   late DeepMemory memory;
   late MissionControl missions;
+  /// Eşyaların son bilinen yerleri (Madde 45, 101); cihazda şifreli.
+  late SpatialMemory places;
+  /// Kullanıcının eklediği kameralar (Madde 44); şifreler dahil cihazda şifreli.
+  late CameraCenter cameras;
+  /// Pazarlık hesabı (Madde 82, 99); yalnızca bu oturumda, kaydedilmez.
+  final NegotiationState negotiation = NegotiationState();
   final AuthorityCenter authority = AuthorityCenter();
   final ErrorJournal errors = ErrorJournal();
   final UsageMeter usage = UsageMeter();
@@ -109,11 +118,15 @@ class CoreServices extends ChangeNotifier {
       final store = SecureStore(Directory('${base.path}/core'), KeystoreCipher());
       memory = DeepMemory(persistence: SecurePersistence(store, 'deep_memory'), shortTermLife: const Duration(days: 30));
       missions = MissionControl(persistence: SecurePersistence(store, 'missions'));
+      places = SpatialMemory(persistence: SecurePersistence(store, 'places'));
+      cameras = CameraCenter(persistence: SecurePersistence(store, 'cameras'));
     } catch (e) {
       // Şifreli depo açılamazsa yalnızca bu oturum için bellekte çalış.
       errors.record('core.store', e);
       memory = DeepMemory(persistence: InMemoryPersistence());
       missions = MissionControl(persistence: InMemoryPersistence());
+      places = SpatialMemory(persistence: InMemoryPersistence());
+      cameras = CameraCenter(persistence: InMemoryPersistence());
     }
     try {
       authority.loadJson(_decodeMap(prefs.getString(_kAuthority)));
@@ -129,6 +142,8 @@ class CoreServices extends ChangeNotifier {
     _applyEmbedder();
     await _guard('memory', () => memory.load());
     await _guard('missions', () => missions.load());
+    await _guard('places', () => places.load());
+    await _guard('cameras', () => cameras.load());
     await _guard('memory.migrate', _migrateOldFacts);
     missions.addListener(notifyListeners);
     ready = true;

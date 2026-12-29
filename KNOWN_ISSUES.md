@@ -19,3 +19,7 @@
 - **Sohbet modu:** tanıyıcı her sessizlikte yeniden açılıyor; bazı telefonlar her açılışta kısa bir bip sesi çıkarabilir.
 - **Ses ipucu** kaba bir tahmin: telefonun mikrofon seviyesine göre eşikler farklı çıkabilir.
 
+- **Canlı kamera** telefonda denenmedi; nesne adları ML Kit'in genel kategorileri (ör. "ev eşyası"), ayrıntılı tanıma için "bu ne" ile yapay zekâya sorulur.
+- **Kamera merkezi** yalnızca anlık görüntü adresini (JPEG/PNG) okur; RTSP akışı desteklenmiyor.
+- **Tercüman** her cümleyi yapay zekâya gönderir (internet ve sağlayıcı kotası gerekir); dil tanıyıcısı telefonda o dil yoksa çalışmayabilir.
+- **Ekranda işaretleme** yalnızca yazısı ya da açıklaması olan öğeleri bulabilir.

@@ -37,3 +37,17 @@ Biten:
 Kalan: JARVIS konuşurken sesle araya girme (telefonun ses tanıyıcısı izin vermiyor; kendi tanıyıcı gerekirse Aşama 7),
 gecikme ölçümü telefonda.
 
+
+## 1.6.0 — Aşama 3 (bu sürüm)
+Biten:
+- JARVIS Göz canlı kamera ekranı: telefonda nesne kutuları, barkod/QR, yazı okuma, hareket izleme ve uyarı, takip,
+  yakınlaştırma, fener, ön/arka/geniş açı, pil sıcaklığına göre analiz hızı. Yapay zekâya kare yalnızca soru sorulunca
+  ya da günlük sınır içinde hareket uyarısında gider.
+- Kamera komutları sesli: "gözlerini aç", "bu ne", "şunu oku", "şunu çevir", "takip et", "izlemeye başla" vb.
+- Mobilyacı modu ve referans ölçü; eşyanın yerini hatırlama.
+- Pazarlık yardımcısı (gizli rakamlar kulaklık yoksa ekranda).
+- İki yönlü canlı tercüman (15 dil) ve altyazı ekranı.
+- Kamera merkezi: yetkili kameralardan anlık görüntü, şifre telefonda şifreli.
+- Hayalet HUD geliştirmeleri; ekranda görsel işaretleme; içe aktarılmış sohbetlerden sayısal gözlem.
+Kalan: RTSP/ONVIF canlı akış, çevrimdışı tercüme, tercümede kulaklık/hoparlör ayrımı, sohbetlerden nitel gözlem,
+gerçek ölçek (AR, Aşama 5).

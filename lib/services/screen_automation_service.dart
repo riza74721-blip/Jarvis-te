@@ -48,6 +48,24 @@ class ScreenAutomationService {
     );
   }
 
+  /// Madde 95: ekrandaki gerçek bir öğeyi geçici olarak işaretler.
+  /// Bulunamazsa null döner (koordinat uydurulmaz).
+  Future<Map<String, int>?> markText(String text, {String shape = 'box', int seconds = 6}) async {
+    try {
+      final r = await _channel.invokeMapMethod<String, dynamic>(
+          'markText', {'text': text, 'shape': shape, 'seconds': seconds});
+      return r?.map((k, v) => MapEntry(k, (v as num).toInt()));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> clearMark() async {
+    try {
+      await _channel.invokeMethod<void>('clearMark');
+    } catch (_) {}
+  }
+
   // ------------------------------------------------------------------
   // Screen reading
   // ------------------------------------------------------------------

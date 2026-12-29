@@ -3,9 +3,8 @@
 ## Aşama 2 → 1.5.0 (bitti)
 Kalan küçük işler: konuşurken sesle araya girme (cihaz kısıtı), telefonda gecikme ölçümü.
 
-## Aşama 3 → 1.6.0
-Ekran farkındalığı geliştirmeleri, VISION canlı kamera (madde 38–49), GHOST HUD, anlık tercüme, canlı pazarlık,
-görsel işaretleme, HUMAN ANALYSIS (yalnızca izinli konuşmalar).
+## Aşama 3 → 1.6.0 (bitti)
+Kalan: RTSP/ONVIF canlı akış, çevrimdışı tercüme, kulaklık/hoparlör ayrımı, sohbetlerden nitel gözlem.
 
 ## Aşama 4 → 1.7.0
 Otonom görevler, MULTI-AGENT, EVOLUTION (öneri hazırlar, karar kullanıcının), PREDICTION, DREAM, DIGITAL TWIN,

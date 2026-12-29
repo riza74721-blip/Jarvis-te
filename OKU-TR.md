@@ -53,6 +53,18 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
   - Ayarlar > Konuşma ve bildirimler: cevaptan sonra dinleme süresi (8/15/30/60 sn), sessiz saatler, komut listesi.
   - Bildirimler: kod, şifre, banka bildirimleri hiç sesli okunmaz ve ekranda rakamları gizlenir; özel mesajlar yalnızca
     kulaklık bağlıyken okunur; "ne kaçırdım?" diye sorabilirsin.
+- 1.6.0: Aşama 3 (ekran, kamera, canlı iletişim).
+  - JARVIS Göz (menü ya da "gözlerini aç"): canlı kamera, telefonda nesne kutuları, barkod/QR, yazı okuma, hareket izleme.
+    Sesle: "bu ne", "şunu oku", "şunu çevir", "yakınlaştır", "feneri aç", "ön kameraya geç", "geniş açı", "takip et",
+    "izlemeye başla / izlemeyi bırak", "gözlerini kapat". Kayıt yapılmaz; yapay zekâya kare yalnızca soru sorunca gider.
+  - Mobilyacı modu: "mobilyacı modunu aç", referans ver: "bu kapak 60 cm". Referans yoksa ölçü söylemez.
+  - Eşya yeri: "anahtarımı çekmeceye koydum", "anahtarım nerede", "anahtarı unut".
+  - Pazarlık: "pazarlık modunu aç", "en düşük fiyat 4500", "bu fiyat uygun mu 5000". Gizli rakamlar kulaklık yoksa yalnızca ekranda.
+  - Canlı tercüman: "canlı tercümanı aç", "karşı taraf Almanca", "sıra onda", "tercümanı kapat". 15 dil, altyazı ekranı.
+  - Kamera merkezi (menü): kendi yetkili kameranın anlık görüntü adresini ekle; "dükkân kamerasına bak". Şifre telefonda şifreli.
+  - Hayalet HUD: baloncuğa bir dokunuş konuş, uzun bas panel; hızlı komutlar ve saydamlık.
+  - Ekranda işaretleme: "Gönder düğmesini daire içine al", "ayarları ekranda işaretle", "kaydet yazısına ok koy", "işaretleri kaldır".
+  - Sohbet gözlemi: "Elif ile sohbetimizi analiz et" (yalnızca içe aktarılmış sohbetler, sayılar, telefonda hesaplanır).
 
 ## Bilinen sınırlar
 - Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;

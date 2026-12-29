@@ -48,6 +48,9 @@ class NativeComm {
 
   Future<bool> headsetConnected() async => await _call<bool>('headsetConnected') ?? false;
 
+  /// Pil sıcaklığı (°C). Telefon vermezse null.
+  Future<double?> batteryTemperature() async => (await _call<num>('batteryTemperature'))?.toDouble();
+
   Future<void> setLiveConfig({required bool enabled, List<String> excluded = const [], String? text}) =>
       _call('setLiveConfig', {'enabled': enabled, 'excluded': excluded, 'text': text});
 

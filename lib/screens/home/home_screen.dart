@@ -22,6 +22,9 @@ import '../../widgets/jarvis_hud_widget.dart';
 import '../../widgets/liquid_glass_mode_switcher.dart';
 import '../../widgets/status_chip.dart';
 import '../sessions/session_detail_screen.dart';
+import '../vision/camera_center_screen.dart';
+import '../vision/live_translator_screen.dart';
+import '../vision/live_vision_screen.dart';
 import '../settings/settings_screen.dart';
 
 /// Main screen: live task transcript, task input with voice, overlay toggle.
@@ -424,6 +427,36 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               onTap: () {
                 Navigator.of(context).pop();
                 _showNotesSheet();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.visibility_rounded, color: Color(0xFF00E5FF)),
+              title: const Text('JARVIS Göz (canlı kamera)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text('Sesle sor: "gözlerini aç", "neler görüyorsun"', style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(MaterialPageRoute(
+                    settings: const RouteSettings(name: 'live_vision'), builder: (_) => const LiveVisionScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.videocam_outlined, color: Color(0xFF00E5FF)),
+              title: const Text('Kamera merkezi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text('Kendi IP kameraların: "Dükkâna bir bak"', style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(MaterialPageRoute(
+                    settings: const RouteSettings(name: 'camera_center'), builder: (_) => const CameraCenterScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.translate_rounded, color: Color(0xFF00E5FF)),
+              title: const Text('Canlı tercüman', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text('İki yönlü çeviri ve altyazı', style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(MaterialPageRoute(
+                    settings: const RouteSettings(name: 'live_translator'), builder: (_) => const LiveTranslatorScreen()));
               },
             ),
             ListTile(

@@ -3,6 +3,13 @@ package com.privateagent.private_agent
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.view.View
+import android.view.WindowManager
 import android.graphics.Path
 import android.graphics.Rect
 import android.os.Build
@@ -289,6 +296,103 @@ class AgentAccessibilityService : AccessibilityService() {
             index = traverse(child, index, out)
         }
         return index
+    }
+
+    // ------------------------------------------------------------------
+    // Visual marking (Madde 95): a temporary drawing over a real UI node.
+    // Coordinates come only from the node's boundsInScreen; nothing is
+    // guessed. The drawing is not touchable and removes itself.
+    // ------------------------------------------------------------------
+
+    private var markView: View? = null
+    private val markHandler = Handler(Looper.getMainLooper())
+
+    /** Same folding as Dart's screen_marking._fold, so "Gönder" matches "gonder". */
+    private fun foldTr(s: String): String {
+        val lower = s.replace('I', 'ı').replace('İ', 'i').lowercase()
+        val b = StringBuilder()
+        for (ch in lower) {
+            b.append(when (ch) {
+                'ç' -> 'c'; 'ğ' -> 'g'; 'ı' -> 'i'; 'ö' -> 'o'; 'ş' -> 's'; 'ü' -> 'u'
+                'â' -> 'a'; 'î' -> 'i'; 'û' -> 'u'
+                else -> if (ch.isLetterOrDigit() || ch == '_') ch else ' '
+            })
+        }
+        return b.toString().replace(Regex("\\s+"), " ").trim()
+    }
+
+    private fun findByText(node: AccessibilityNodeInfo?, q: String, depth: Int = 0): Rect? {
+        if (node == null || depth > 60) return null
+        val t = foldTr(node.text?.toString().orEmpty() + " " + node.contentDescription?.toString().orEmpty())
+        if (node.isVisibleToUser && t.contains(q) && !node.isPassword) {
+            val r = Rect(); node.getBoundsInScreen(r)
+            if (r.width() > 0 && r.height() > 0) return r
+        }
+        for (i in 0 until node.childCount) {
+            val hit = findByText(node.getChild(i), q, depth + 1)
+            if (hit != null) return hit
+        }
+        return null
+    }
+
+    /** Marks the first visible node whose text contains [query]. Returns its bounds or null. */
+    fun markText(query: String, shape: String, seconds: Int): Map<String, Int>? {
+        val q = foldTr(query)
+        if (q.isEmpty()) return null
+        val roots = mutableListOf<AccessibilityNodeInfo>()
+        try { windows?.forEach { w -> w.root?.let { if (it.packageName != packageName) roots.add(it) } } } catch (_: Exception) {}
+        if (roots.isEmpty()) rootInActiveWindow?.let { roots.add(it) }
+        var rect: Rect? = null
+        for (r in roots) { rect = findByText(r, q); if (rect != null) break }
+        val target = rect ?: return null
+        markHandler.post { showMark(target, shape, seconds) }
+        return mapOf("left" to target.left, "top" to target.top, "right" to target.right, "bottom" to target.bottom)
+    }
+
+    fun clearMark() { markHandler.post { removeMark() } }
+
+    private fun removeMark() {
+        val v = markView ?: return
+        try { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(v) } catch (_: Exception) {}
+        markView = null
+    }
+
+    private fun showMark(target: Rect, shape: String, seconds: Int) {
+        removeMark()
+        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#00E5FF"); style = Paint.Style.STROKE; strokeWidth = 8f
+        }
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(60, 0, 229, 255) }
+        val view = object : View(this) {
+            override fun onDraw(c: Canvas) {
+                val loc = IntArray(2); getLocationOnScreen(loc)
+                val r = RectF(target).apply { offset(-loc[0].toFloat(), -loc[1].toFloat()); inset(-12f, -12f) }
+                when (shape) {
+                    "circle" -> c.drawOval(r, paint)
+                    "arrow" -> {
+                        val tipX = r.centerX(); val tipY = r.top - 6f
+                        val baseY = (tipY - 160f).coerceAtLeast(0f)
+                        c.drawLine(tipX, baseY, tipX, tipY, paint)
+                        c.drawLine(tipX, tipY, tipX - 30f, tipY - 40f, paint)
+                        c.drawLine(tipX, tipY, tipX + 30f, tipY - 40f, paint)
+                        c.drawRoundRect(r, 16f, 16f, paint)
+                    }
+                    else -> { c.drawRoundRect(r, 16f, 16f, fill); c.drawRoundRect(r, 16f, 16f, paint) }
+                }
+            }
+        }
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        )
+        try { wm.addView(view, lp); markView = view } catch (_: Exception) { return }
+        markHandler.postDelayed({ if (markView === view) removeMark() }, (seconds.coerceIn(2, 30) * 1000).toLong())
     }
 
     // ------------------------------------------------------------------

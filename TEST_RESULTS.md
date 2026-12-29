@@ -3,6 +3,13 @@
 Testler bulutta çalışır; gerçek kişilere mesaj gitmez (sahte WhatsApp ve sahte depolarla).
 **Telefonda deneme sonuçları henüz yok.**
 
+## 1.6.0
+- `flutter test`: 199 / 199 geçti (bulut). Telefonda denenmedi.
+- Yeni testler: kamera komutları, referans ölçü, hareket algılama, yapay zekâ bütçesi, eşya yeri hafızası, pazarlık,
+  Aşama 3 yönlendirici (kamera kapalıyken davranış, kulaklık yokken gizli rakam), tercüman komutları ve cevap çözümleme,
+  kamera merkezi (komut, kayıt, şifre), ekranda işaretleme komutları, sohbet gözlemi sayıları.
+- Kamera görüntüsü, ML Kit tespiti ve erişilebilirlik çizimi bulutta çalıştırılamaz; bunlar telefonda denenmeli.
+
 ## 1.5.0 (29.12.2026)
 - `dart analyze`: 0 hata.
 - `flutter test`: **142 / 142 geçti** (116 eski + 26 yeni, test/core/stage2_test.dart).

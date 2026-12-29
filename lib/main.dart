@@ -183,6 +183,9 @@ void _wireOverlayCommands(TaskExecutor executor) {
           unawaited(JarvisService.instance.processCommand(goal));
         }
         break;
+      case 'listen':
+        unawaited(JarvisService.instance.startListeningFromScreen());
+        break;
       case 'toggle_sentry':
         unawaited(SentryService.instance.toggleSentry());
         break;

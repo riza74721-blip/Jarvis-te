@@ -50,6 +50,8 @@ class MainActivity : FlutterActivity() {
     private var speechChannel: MethodChannel? = null
     private var speechRecognizer: SpeechRecognizer? = null
     private var recognitionIntent: Intent? = null
+    /// Tanıma dili. Varsayılan Türkçe; canlı tercümanda karşı tarafın dili.
+    private var recognitionLocale: String = "tr-TR"
     private var isContinuousListening = false
     private var isRestartPending = false
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -731,9 +733,9 @@ class MainActivity : FlutterActivity() {
     private fun buildRecognitionIntent(): Intent {
         return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            // Türkçe sürüm: konuşma tanıma her zaman Türkçe (tr-TR)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "tr-TR")
+            // Türkçe sürüm: varsayılan tr-TR; canlı tercüman karşı tarafın dilini ister.
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, recognitionLocale)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, recognitionLocale)
             putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
@@ -784,6 +786,11 @@ class MainActivity : FlutterActivity() {
                     "canReplyViaNotification" -> result.success(
                         CommBridge.replyActions.containsKey(call.argument<String>("key") ?: ""))
                     "headsetConnected" -> result.success(CommBridge.headsetConnected(this))
+                    "batteryTemperature" -> {
+                        val sticky = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                        val raw = sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) ?: Int.MIN_VALUE
+                        result.success(if (raw == Int.MIN_VALUE) null else raw / 10.0)
+                    }
                     "setLiveConfig" -> {
                         CommBridge.liveEnabled = call.argument<Boolean>("enabled") ?: false
                         CommBridge.excludedPackages = (call.argument<List<String>>("excluded") ?: emptyList()).toSet()
@@ -878,6 +885,11 @@ class MainActivity : FlutterActivity() {
                 "startListening" -> {
                     val continuous = call.argument<Boolean>("continuous") ?: true
                     val manual = call.argument<Boolean>("manual") ?: false
+                    val loc = call.argument<String>("locale") ?: "tr-TR"
+                    if (loc != recognitionLocale) {
+                        recognitionLocale = loc
+                        recognitionIntent = null
+                    }
                     startNativeListening(continuous, manual)
                     result.success(true)
                 }
@@ -1015,6 +1027,20 @@ class MainActivity : FlutterActivity() {
                         )
                     }
 
+                    "markText" -> {
+                        if (service == null) {
+                            result.error("SERVICE_OFF", "accessibility service is not enabled", null)
+                        } else {
+                            val q = call.argument<String>("text") ?: ""
+                            val shape = call.argument<String>("shape") ?: "box"
+                            val secs = call.argument<Int>("seconds") ?: 6
+                            result.success(service.markText(q, shape, secs))
+                        }
+                    }
+                    "clearMark" -> {
+                        service?.clearMark()
+                        result.success(null)
+                    }
                     "dumpScreen" -> {
                         if (service == null) {
                             result.error(

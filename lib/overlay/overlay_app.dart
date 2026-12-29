@@ -31,12 +31,14 @@ class _OverlayAppState extends State<OverlayApp>
     with SingleTickerProviderStateMixin {
   static const _bubbleSize = 110;
   static const _panelWidth = 330;
-  static const _panelHeight = 360;
+  static const _panelHeight = 430;
 
   StreamSubscription<dynamic>? _subscription;
   late final AnimationController _reactorController;
 
   bool _expanded = false;
+  /// Hayalet HUD saydamlığı (Madde 85). 0.3 – 1.0.
+  double _opacity = 1.0;
 
   // JARVIS Real-Time Phase State
   String _jarvisPhase = 'idle'; // 'idle', 'listening', 'thinking', 'speaking', 'executing'
@@ -143,10 +145,15 @@ class _OverlayAppState extends State<OverlayApp>
     final isListening = _jarvisPhase == 'listening';
     final isComputing = _busy;
 
+    // Tek dokunuş: konuş. Uzun bas ya da çift dokun: paneli aç.
     return Center(
       child: GestureDetector(
-        onTap: _expand,
-        child: AnimatedBuilder(
+        onTap: () => _sendCommand({'command': 'listen'}),
+        onLongPress: _expand,
+        onDoubleTap: _expand,
+        child: Opacity(
+          opacity: _opacity,
+          child: AnimatedBuilder(
           animation: _reactorController,
           builder: (context, child) {
             final angle = _reactorController.value * 2 * math.pi * (isComputing ? 2.5 : 1.0);
@@ -200,6 +207,7 @@ class _OverlayAppState extends State<OverlayApp>
             );
           },
         ),
+        ),
       ),
     );
   }
@@ -241,11 +249,50 @@ class _OverlayAppState extends State<OverlayApp>
                       ? _buildSummaryContent()
                       : _buildEmptyPrompt(),
                 ),
+                const SizedBox(height: 8),
+                _quickCommands(),
+                Row(children: [
+                  const Icon(Icons.opacity_rounded, size: 14, color: Colors.white38),
+                  Expanded(
+                    child: Slider(
+                      value: _opacity,
+                      min: 0.3,
+                      max: 1.0,
+                      onChanged: (v) => setState(() => _opacity = v),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Konuş',
+                    icon: Icon(Icons.mic_rounded, color: _currentColor),
+                    onPressed: () => _sendCommand({'command': 'listen'}),
+                  ),
+                ]),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// Hızlı komutlar (Madde 85): ana uygulamaya sesli komutla aynı yoldan gider.
+  Widget _quickCommands() {
+    Widget chip(String label, String goal) => Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: ActionChip(
+            label: Text(label, style: const TextStyle(fontSize: 10.5)),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _sendCommand({'command': 'jarvis_command', 'goal': goal}),
+          ),
+        );
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        chip('Gözlerini aç', 'gözlerini aç'),
+        chip('Tercüman', 'canlı tercüman modunu aç'),
+        chip('Görevler', 'görev durumu'),
+        chip('Her şeyi durdur', 'her şeyi durdur'),
+      ]),
     );
   }
 

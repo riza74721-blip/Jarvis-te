@@ -1,6 +1,6 @@
 # Özellik Durumu (madde 1–112)
 
-Güncelleme: 1.5.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
+Güncelleme: 1.6.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
 telefon sonuçları geldikçe bu tablo güncellenir.
 
 Etiketler:
@@ -34,13 +34,18 @@ Etiketler:
 | Konu | Durum | Not |
 |---|---|---|
 | Fotoğrafla görsel analiz | Ç | Mevcut "Jarvis Göz" |
-| Canlı kamera oturumu | Y | Aşama 3 |
-| Mobilyacı modu, ölçü tahmini | Y, C | Kesin ölçü uydurulmaz; gerçek ölçek AR/derinlik desteğine bağlı |
+| Canlı kamera oturumu | Ç | 1.6.0: "gözlerini aç"; ön/arka/geniş açı, yakınlaştırma, fener, dokunarak odak, telefonda nesne kutuları (ML Kit), barkod/QR, yazı okuma, hareket izleme, takip. Yapay zekâya kare yalnızca soruda ya da günlük sınır içinde hareket uyarısında gider; her kare gönderilmez. Kayıt yok |
+| Kamera ile soru sorma, son görülenler hafızası | Ç | 1.6.0: kısa süreli hafıza; "son gördüğüm" ile "şu an" ayrı söylenir |
+| Makro kamera | A | Telefonun makro lensi uygulamalara açık değilse kullanılamıyor; söylenir |
+| Pil sıcaklığına göre kare hızı | Ç | 1.6.0: ısınınca analiz seyrekleşir |
+| Mobilyacı modu, ölçü tahmini | K, C | 1.6.0: "mobilyacı modu", referans ölçü ("bu kapak 60 cm"). Referans yoksa ölçü söylenmez; tahmin yaklaşık diye belirtilir. Gerçek ölçek AR/derinlik desteğine bağlı (Aşama 5) |
+| Eşyanın yerini hatırlama | Ç | 1.6.0: "anahtarımı çekmeceye koydum", "anahtarım nerede"; kamerayla yer tarifi; görülemezse kaydetmez. Şifreli |
 
 ## 50–59 · Kamera merkezi, Global Vision
 | Konu | Durum | Not |
 |---|---|---|
-| Telefon kamerası merkezi | Y | Aşama 3 |
+| Telefon kamerası merkezi | K | 1.6.0: kullanıcının eklediği yetkili kameralardan anlık görüntü (HTTP/HTTPS JPEG/PNG), şifre telefonda şifreli, "canlı değil" ve saat etiketi, "dükkân kamerasına bak". Kişi tanıma yok |
+| RTSP / ONVIF / WebRTC canlı akış | Y, S | Henüz yok; RTSP adresi eklenirse açıkça desteklenmiyor denir |
 | Herkese açık canlı kameralar | Y, S | Aşama 6; arşiv görüntüsü canlı diye gösterilmez |
 
 ## 60–72 · ATLAS
@@ -56,16 +61,16 @@ Etiketler:
 | 73 | EVOLUTION | K | Hermes notları var. Uygulama kendi güvenlik sınırını ve iznini değiştiremez (1.4.0'da kodla zorunlu). Öneri motoru Aşama 4 |
 | 74 | DEEP MEMORY | Ç | 1.4.0: 10 katman, kaynak/tarih/güven, çelişki, şifreli, Hafıza ekranı |
 | 75 | PREDICTION | Y | Aşama 4 |
-| 76 | HUMAN ANALYSIS | Y | Aşama 3; yalnızca izinli konuşmalar, kimlik tespiti yok |
+| 76 | HUMAN ANALYSIS | K | 1.6.0: "Elif ile sohbetimizi analiz et": yalnızca içe aktarılmış sohbetlerden sayılar (mesaj sayısı, ortanca cevap süresi, kim başlatıyor, en sık saat). Telefonda hesaplanır, buluta gitmez. Yalan ya da kişilik teşhisi yok. Nitel gözlem henüz yok |
 | 77 | DIGITAL TWIN | Y | Aşama 4 |
 | 78 | DREAM | Y | Aşama 4 |
 | 79 | FORGE | Y | Aşama 5 |
 | 80 | SENTINEL | K | Ağ denetimi var; dolandırıcılık bağlantı kontrolü Aşama 7 |
 | 81 | BUSINESS | Y | Aşama 5 |
-| 82 | NEGOTIATOR | Y | Aşama 3 |
-| 83 | TRANSLATOR | K | Metin çevirisi var; anlık konuşma çevirisi Aşama 3 |
+| 82 | NEGOTIATOR | K | 1.6.0: kullanıcının girdiği taban fiyat, indirim sınırı, taksit; gizli rakamlar kulaklık yoksa yalnızca ekranda. Fiyat taahhüdü yok |
+| 83 | TRANSLATOR | K | 1.6.0: iki yönlü sesli tercüme, 15 dil, altyazı ekranı, sıra değiştirme. Yapay zekâ bağlantısı gerekir; çevrimdışı yok. Kulaklık/hoparlör ayrımı yok |
 | 84 | SMART HOME | K, S | Home Assistant sunucusu gerekir |
-| 85 | GHOST HUD | K | Yüzen baloncuk var; Aşama 3 |
+| 85 | GHOST HUD | K | 1.6.0: tek dokunuş konuş, uzun bas/çift dokun panel, hızlı komutlar (göz, tercüman, görevler, her şeyi durdur), saydamlık. Taşınabilir, dinleme durumunu gösterir. Telefonda denenmedi |
 | 86 | MULTI-AGENT | Y | Aşama 4 |
 | 87 | OFFLINE CORE | Y, C | Telefonun yerel model kapasitesi ölçülmedi; Aşama 7 |
 | 88 | EMOTION | K | Metinden üslup ipucu; 1.5.0: ses seviyesi ve hızından kaba ipucu (duygu tespiti değil, ses kaydı yok) |
@@ -87,11 +92,11 @@ Etiketler:
 | # | Konu | Durum | Not |
 |---|---|---|---|
 | 94 | Göstererek öğretme | K | Makro kaydedici var; Aşama 4 |
-| 95 | Görsel işaretleme | Y | Aşama 3 |
-| 96 | Gerçek zamanlı tercüme | K | Metin çevirisi var; Aşama 3 |
+| 95 | Görsel işaretleme | K | 1.6.0: "Gönder düğmesini daire içine al", "ayarları ekranda işaretle", "kaydet yazısına ok koy". Yer yalnızca erişilebilirlik ağacındaki gerçek öğeden; bulunamazsa işaretlemez. Erişilebilirlik izni gerekir; oyun/görsel içerikte çalışmaz |
+| 96 | Gerçek zamanlı tercüme | K | 1.6.0: bkz. 83 |
 | 97 | Fikir motoru | Y | Aşama 4 |
 | 98 | Kişisel arama | K | 1.4.0 hafıza araması var; dosya/mesaj genelinde arama Aşama 4 |
-| 99 | Canlı pazarlık | Y | Aşama 3 |
+| 99 | Canlı pazarlık | K | 1.6.0: bkz. 82 |
 | 100 | Senaryo simülasyonu | Y | Aşama 4 |
 | 101 | Mekânsal hafıza | Y, C | Aşama 5 |
 | 102 | Mobilya ve mimari tasarım | Y | Aşama 5 |
