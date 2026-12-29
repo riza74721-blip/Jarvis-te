@@ -1,6 +1,6 @@
 # Özellik Durumu (madde 1–112)
 
-Güncelleme: 1.7.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
+Güncelleme: 1.8.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
 telefon sonuçları geldikçe bu tablo güncellenir.
 
 Etiketler:
@@ -38,7 +38,7 @@ Etiketler:
 | Kamera ile soru sorma, son görülenler hafızası | Ç | 1.6.0: kısa süreli hafıza; "son gördüğüm" ile "şu an" ayrı söylenir |
 | Makro kamera | A | Telefonun makro lensi uygulamalara açık değilse kullanılamıyor; söylenir |
 | Pil sıcaklığına göre kare hızı | Ç | 1.6.0: ısınınca analiz seyrekleşir |
-| Mobilyacı modu, ölçü tahmini | K, C | 1.6.0: "mobilyacı modu", referans ölçü ("bu kapak 60 cm"). Referans yoksa ölçü söylenmez; tahmin yaklaşık diye belirtilir. Gerçek ölçek AR/derinlik desteğine bağlı (Aşama 5) |
+| Mobilyacı modu, ölçü tahmini | K, C | 1.6.0: "mobilyacı modu", referans ölçü ("bu kapak 60 cm"). Referans yoksa ölçü söylenmez; tahmin yaklaşık diye belirtilir. Gerçek ölçek AR/derinlik desteğine bağlı; 1.8.0'da AR eklenmedi |
 | Eşyanın yerini hatırlama | Ç | 1.6.0: "anahtarımı çekmeceye koydum", "anahtarım nerede"; kamerayla yer tarifi; görülemezse kaydetmez. Şifreli |
 
 ## 50–59 · Kamera merkezi, Global Vision
@@ -64,17 +64,17 @@ Etiketler:
 | 76 | HUMAN ANALYSIS | K | 1.6.0: "Elif ile sohbetimizi analiz et": yalnızca içe aktarılmış sohbetlerden sayılar (mesaj sayısı, ortanca cevap süresi, kim başlatıyor, en sık saat). Telefonda hesaplanır, buluta gitmez. Yalan ya da kişilik teşhisi yok. Nitel gözlem henüz yok |
 | 77 | DIGITAL TWIN | K, S | 1.7.0: "ben olsam ne yapardım: …": muhtemel seçimin, önerim, en ekonomik, en düşük riskli, uzun vade; yalnızca hafızadaki kayıtlara dayanır, kayıt yoksa "verim yok" der. Yapay zekâ anahtarı gerekir |
 | 78 | DREAM | K | 1.7.0: varsayılan kapalı; "gece bakımını aç" denirse 01–06 arası, şarjda, pil ≥ %50, sıcaklık ≤ 38 °C iken hafızayı toparlar, hataları ve bekleyen işleri gözden geçirir, sabah özeti hazırlar ("gece raporu"). Ücretli servis kullanmaz. Uygulama işlemi kapalıysa çalışmaz (WorkManager yok) |
-| 79 | FORGE | Y | Aşama 5 |
+| 79 | FORGE | K, S | 1.8.0: kod yazma, inceleme, hata ve derleme çıktısı analizi, test senaryosu, doküman, uygulama/oyun/site tasarımı (yapay zekâ anahtarı gerekir); herkese açık GitHub depo bilgisi ve özeti. Kodu derlemez, çalıştırmaz; erişimi olmayan sistemde işlem yaptığını söylemez |
 | 80 | SENTINEL | K | Ağ denetimi var; dolandırıcılık bağlantı kontrolü Aşama 7 |
-| 81 | BUSINESS | Y | Aşama 5 |
-| 82 | NEGOTIATOR | K | 1.6.0: kullanıcının girdiği taban fiyat, indirim sınırı, taksit; gizli rakamlar kulaklık yoksa yalnızca ekranda. Fiyat taahhüdü yok |
+| 81 | BUSINESS | K | 1.8.0: müşteri, durum, takip hatırlatması, satış fırsatı, stok, gelir-gider, kâr-zarar, tedarikçi fiyat karşılaştırması, alacak ve ödeme hatırlatması; mobilya, yapı market, yazılım, oyun ayrı. İnternetten müşteri ve rakip araştırması yok (Aşama 6) |
+| 82 | NEGOTIATOR | K | 1.8.0: mobilya maliyeti ve taslak teklif hazır, ama pazarlık bu maliyeti kendiliğinden almaz. 1.6.0: kullanıcının girdiği taban fiyat, indirim sınırı, taksit; gizli rakamlar kulaklık yoksa yalnızca ekranda. Fiyat taahhüdü yok |
 | 83 | TRANSLATOR | K | 1.6.0: iki yönlü sesli tercüme, 15 dil, altyazı ekranı, sıra değiştirme. Yapay zekâ bağlantısı gerekir; çevrimdışı yok. Kulaklık/hoparlör ayrımı yok |
 | 84 | SMART HOME | K, S | Home Assistant sunucusu gerekir |
 | 85 | GHOST HUD | K | 1.6.0: tek dokunuş konuş, uzun bas/çift dokun panel, hızlı komutlar (göz, tercüman, görevler, her şeyi durdur), saydamlık. Taşınabilir, dinleme durumunu gösterir. Telefonda denenmedi |
 | 86 | MULTI-AGENT | K, S | 1.7.0: ATLAS, MIDAS, FORGE, NOVA, SENTINEL, MIRA, PRIME, ORACLE. "uzmanlara sor: …" göreve göre 2–3 uzman seçer (PRIME her zaman), her biri ayrı yapay zekâ çağrısı, JARVIS birleştirir; Görevler ekranına adım adım yazılır, cevap vermeyen uzman söylenir. Ayrı programlar değil, aynı modelin ayrı görev tanımları. İnternet araştırması yok |
 | 87 | OFFLINE CORE | Y, C | Telefonun yerel model kapasitesi ölçülmedi; Aşama 7 |
 | 88 | EMOTION | K | Metinden üslup ipucu; 1.5.0: ses seviyesi ve hızından kaba ipucu (duygu tespiti değil, ses kaydı yok) |
-| 89 | TIME MACHINE | K | 1.7.0: "geçen haftayla karşılaştır": komut, biten görev ve karar sayıları. Gelir-gider ve hedef gerçekleşmesi henüz yok |
+| 89 | TIME MACHINE | K | 1.7.0: "geçen haftayla karşılaştır": komut, biten görev ve karar sayıları. 1.8.0: iş defterinin gelir-gider ve müşteri kayıtları zaman çizelgesinde. Hedef gerçekleşmesi yok |
 | 90 | IDENTITY | Y, C | Biyometrik doğrulama Aşama 7 |
 | 91 | REMOTE PC | Y, S | Bilgisayara yardımcı program gerekir; Aşama 6 |
 | 92 | MISSION CONTROL | Ç | 1.4.0: görev kaydı, adım, süre, hata, duraklat/iptal, Görevler ekranı |
@@ -99,17 +99,17 @@ Etiketler:
 | 98 | Kişisel arama | K | 1.7.0: "bul: …" hafıza, not, yapılacak, eşya yeri ve fikirlerde arar, kaynağı ve tarihi söyler. Fotoğraf, belge, e-posta, ekran görüntüsü ve sohbet arşivinde arama yok |
 | 99 | Canlı pazarlık | K | 1.6.0: bkz. 82 |
 | 100 | Senaryo simülasyonu | Ç | 1.7.0: "senaryo: yatırım 200 bin, aylık gelir 30 bin, aylık gider 12 bin, 2 yıl": iyimser, normal, kötümser; aylık net, geri dönüş süresi, dönem sonu. Senin sayıların ve benim varsayımlarım ayrı söylenir. Cihazda hesaplanır |
-| 101 | Mekânsal hafıza | Y, C | Aşama 5 |
-| 102 | Mobilya ve mimari tasarım | Y | Aşama 5 |
+| 101 | Mekânsal hafıza | Ç | 1.6.0: bkz. "Eşyanın yerini hatırlama"; şifreli |
+| 102 | Mobilya ve mimari tasarım | Ç | 1.8.0: 7 ürün tipi, mm parça ölçüsü, kalınlık, testere payı, damar yönü, bant, aksesuar, plaka optimizasyonu, ön/3B/patlatılmış görünüm, maliyet (senin fiyatlarınla), taslak teklif; PDF, CSV, DXF, OBJ. Mimari (oda planı) yok; çekmece kutusu ve köşe dolap yok |
 | 103 | Cihazlar arası devamlılık | Y, S | Aşama 6 |
 | 104 | Doğal konuşma kesintisi | Ç, A | 1.5.0: dur, sus, geç, kısalt, devam et, baştan anlat, orayı tekrar söyle, konuyu değiştir, bir dakika, beni dinle; kesilen ses yeniden başlamaz. Konuşurken sesle kesmek için önce ekrana dokunmak gerekiyor |
 | 105 | Kişisel zaman çizelgesi | K | 1.7.0: "bugün / bu hafta / bu ay / bu yıl ne yaptım": komut, biten görev, karar, proje, not, fikir. Gelir-gider ve hatırlatmalar henüz dahil değil |
 | 106 | Karar denetimi | K, S | 1.7.0: "karar verdim: …" kararı hafızaya yazar, hafızadaki proje ve geçmiş kararlarla karşılaştırır, çelişkiyi gerekçesiyle söyler. Yapay zekâ gerekir |
 | 107 | Akıllı bildirim yönetimi | Ç | 1.5.0: kod/banka bildirimleri sesli okunmaz ve ekranda gizlenir, özel mesaj yalnızca kulaklıkla, sessiz saatler, "ne kaçırdım" özeti |
-| 108 | Dinamik arayüz | Y | Aşama 5 |
+| 108 | Dinamik arayüz | K | 1.8.0: komuta göre mobilya, iş defteri ya da sonuç ekranı açılır; her görev için yeni arayüz üretmez |
 | 109 | INITIATIVE | K | 1.7.0: "gündemin ne": 3 günden eski bekleyen iş, geliştirilmemiş fikir, tekrar eden hata, yarım görev gibi gerçek kayıtlardan konu açar; aynı konu 24 saatte bir kez, "şimdi değil" denince 6 saat susar, sessiz saatte ve durdurulmuşken konuşmaz. Kendiliğinden araya girme henüz yok |
 | 110 | Merak | K | 1.7.0: hafızada hedef yoksa günde en fazla bir kez hedefini sorar; "şimdi değil" denirse 3 gün sormaz |
-| 111 | JARVIS AR | Y, C | ARCore destekli telefon gerekir; Aşama 5 |
+| 111 | JARVIS AR | Y, C | 1.8.0'da eklenmedi: ARCore eklentisi ve ARCore destekli telefonda deneme gerekir. Şimdilik ekranda 3B görünüm |
 
 ## 112 · JARVIS SOUL
 | Konu | Durum | Not |

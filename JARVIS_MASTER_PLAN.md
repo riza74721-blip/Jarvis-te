@@ -23,7 +23,7 @@ Kullanıcı tek komutla bütün aktif görevleri durdurabilir.
 | 2 | Doğal ses, kesintisiz konuşma, WhatsApp geliştirmeleri | 1.5.0 (teslim edildi) |
 | 3 | Ekran farkındalığı, kamera, canlı iletişim | 1.6.0 (teslim edildi) |
 | 4 | Otonom görevler, uzman ajanlar, evrim | 1.7.0 (teslim edildi) |
-| 5 | İş, yazılım, mobilya, AR | 1.8.0 |
+| 5 | İş, yazılım, mobilya, AR | 1.8.0 (teslim edildi; AR yok) |
 | 6 | ATLAS, küresel gözlem, harici cihazlar | 1.9.0 |
 | 7 | Performans, pil, güvenlik, kapsamlı testler | 1.10.0 |
 

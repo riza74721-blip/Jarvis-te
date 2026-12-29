@@ -79,6 +79,25 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
   - Gece bakımı (varsayılan kapalı): "gece bakımını aç", sabah "gece raporu". Uygulama açık ve telefon şarjdayken çalışır.
   - "gündemin ne": bekleyen işler ve geliştirilmemiş fikirlerden konu açar; "şimdi değil" denince susar.
   - Göstererek öğretme: "Jarvis bunu öğren fatura ödeme", adımları yap, "öğrenmeyi bitir"; sonra "fatura ödeme makrosunu çalıştır".
+- 1.8.0: Aşama 5 (mobilya tasarımı, iş defteri, FORGE). Menüde "Mobilya tasarımı" ve "İş defteri".
+  - Mobilya: "alt dolap 80x72x56 2 kapaklı", "gardırop 180x240x60", "üst dolap", "banyo dolabı", "TV ünitesi", "vestiyer",
+    "iç kapı 90x210". Cm ya da mm söylenebilir. Parça ölçüleri malzeme kalınlığından, kapak boşluğundan ve testere payından
+    hesaplanır; damar yönü, PVC bant, aksesuar (menteşe, ray, kulp, ayak, konfirmat…) ve plaka yerleşimi çıkar.
+  - "kesim listesi", "kaç plaka", "malzeme ayarı gövde 16 mm", "plaka ölçüsü 3660x1830", "testere payı 3", "damarlı".
+  - Fiyatları sen girersin: "plaka fiyatı 1850", "menteşe fiyatı 45", "kapak bandı metresi 20", "işçilik 1500".
+    "mobilya maliyeti" bilinen tutarı ve fiyatı eksik kalemleri söyler; kulaklık yoksa tutarı sesli okumaz, ekrana yazar.
+  - "Elif için teklif hazırla kâr yüzde 30": taslak teklif. JARVIS teklifi göndermez, fiyat taahhüt etmez.
+  - "pdf olarak paylaş", "excel olarak paylaş", "dxf olarak paylaş", "3b model olarak paylaş": dosya oluşur, paylaşım penceresi açılır.
+  - Ekranda: ölçü girişi, kesim tablosu, her plakanın yerleşim çizimi, ön görünüş, 3B ve patlatılmış görünüm, birim fiyat girişi.
+  - İş defteri: "müşteri ekle: Elif, mutfak dolabı istiyor", "Elif teklif verildi", "Elif'i 3 gün sonra ara",
+    "müşterilerim", "satış fırsatları", "stok ekle 12 plaka beyaz sunta", "8 plaka beyaz sunta kullandım",
+    "beyaz sunta en az 5 olsun", "stok durumu", "gelir: 15 bin, mobilya, mutfak", "gider: 2 bin boya",
+    "bu ay kâr zarar", "fiyat kaydet: Kerem Kereste, beyaz sunta 1850", "beyaz sunta fiyatları",
+    "fatura hatırlat: Kerem 8 bin 15 ocak", "Kerem ödedi", "alacaklarım". Mobilya, yapı market, yazılım ve oyun ayrı tutulur.
+  - FORGE (yapay zekâ anahtarı gerekir): "kod yaz: …", "panodaki kodu incele", "hatayı analiz et" (panodaki hata),
+    "derleme hatasını analiz et", "test senaryosu yaz: …", "doküman yaz: …", "oyun tasarla: …",
+    "github incele sahip/depo" (herkese açık depo bilgisi ve özet). Kodu derlemez ve çalıştırmaz; öyle söyler.
+  - AR yok: "odama yerleştir" denince bunu söyler ve 3B görünümü açar.
 
 ## Bilinen sınırlar
 - Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;

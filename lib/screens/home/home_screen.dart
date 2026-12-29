@@ -26,6 +26,8 @@ import '../vision/camera_center_screen.dart';
 import '../vision/live_translator_screen.dart';
 import '../vision/live_vision_screen.dart';
 import '../settings/settings_screen.dart';
+import '../stage5/business_screen.dart';
+import '../stage5/furniture_screen.dart';
 
 /// Main screen: live task transcript, task input with voice, overlay toggle.
 class HomeScreen extends StatefulWidget {
@@ -457,6 +459,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(MaterialPageRoute(
                     settings: const RouteSettings(name: 'live_translator'), builder: (_) => const LiveTranslatorScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.chair_alt_outlined, color: Color(0xFF00E5FF)),
+              title: const Text('Mobilya tasarımı', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text('Kesim listesi, plaka, bant, maliyet, teklif', style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(MaterialPageRoute(
+                    settings: const RouteSettings(name: 'furniture'), builder: (_) => const FurnitureScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.storefront_outlined, color: Color(0xFF00E5FF)),
+              title: const Text('İş defteri', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text('Müşteri, stok, gelir-gider, alacak', style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(MaterialPageRoute(
+                    settings: const RouteSettings(name: 'business'), builder: (_) => const BusinessScreen()));
               },
             ),
             ListTile(

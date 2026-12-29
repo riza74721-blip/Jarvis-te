@@ -66,3 +66,21 @@ Biten:
 Kalan: kaynak kodu inceleyip düzeltme önerme ve ayrı test ortamı (Android'de mümkün değil), WorkManager ile uygulama kapalıyken
 gece bakımı, kendiliğinden tahmin önerisi ve araya girme, fotoğraf/belge/e-posta araması, internet araştırması yapan ATLAS (Aşama 6),
 zaman çizelgesinde gelir-gider.
+
+## 1.8.0 — Aşama 5 (teslim edildi)
+Biten:
+- Mobilya hesap motoru (102): alt, üst, banyo dolabı, gardırop, vestiyer, TV ünitesi, iç kapı. Parça ölçüleri malzeme
+  kalınlığına, kapak boşluğuna ve iç ölçüye göre mm hassasiyetinde; damar yönü, kenar bantları (ince/kalın, fire payıyla),
+  aksesuar listesi, menteşe sayısı kapak boyuna göre, ray boyu derinliğe göre.
+- Plaka optimizasyonu: testere payı ve kenar kırpma düşülür, damarlı parça döndürülmez, sığmayan parça ayrı söylenir.
+- Maliyet yalnızca kullanıcının girdiği birim fiyatlarla; fiyatı eksik kalemler ayrı listelenir. Taslak teklif (kâr payı, KDV).
+- Dışa aktarma: PDF (Türkçe yazı tipiyle kesim listesi, teklif, plaka çizimleri), Excel için CSV, DXF (R12), OBJ 3B model.
+- Mobilya ekranı: ölçü girişi, kesim tablosu, plaka çizimleri, ön görünüş, 3B ve patlatılmış görünüm, birim fiyat ve teklif.
+- İş defteri (81): müşteri ve durumu, takip hatırlatması, satış fırsatları, stok ve azalan stok, gelir-gider, kâr-zarar,
+  tedarikçi fiyatı ve karşılaştırma, alacak ve ödeme hatırlatması; mobilya, yapı market, yazılım, oyun ayrı. İş defteri ekranı.
+- FORGE (79): kod yazma, inceleme, hata ve derleme çıktısı analizi, test senaryosu, doküman, uygulama/oyun/site tasarımı
+  (yapay zekâ ile, panodan da); herkese açık GitHub deposu bilgisi ve özeti.
+- Zaman çizelgesi ve kişisel arama artık iş defterindeki gelir-gider, müşteri, stok ve tedarikçi kayıtlarını da kapsıyor.
+- Dinamik arayüz (108): komuta göre mobilya, iş defteri ya da sonuç ekranı açılır.
+Kalan: AR (111, ARCore eklenmedi), internetten müşteri ve rakip araştırması (Aşama 6 ATLAS ile), pazarlığın proje maliyetini
+kendiliğinden alması, kodu derleyip çalıştırma, çekmece kutusu parçaları, köşe dolap ve özel ölçülü ürünler.

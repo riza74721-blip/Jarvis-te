@@ -44,6 +44,10 @@ import 'proactive_agent_service.dart';
 import 'routine_automation_service.dart';
 import 'screen_automation_service.dart';
 import 'stage4_service.dart';
+import 'stage5_service.dart';
+import '../core/stage5_router.dart';
+import '../screens/stage5/business_screen.dart';
+import '../screens/stage5/furniture_screen.dart';
 import 'security_alert_service.dart';
 import 'sentry_service.dart';
 import 'settings_service.dart';
@@ -1209,6 +1213,31 @@ class JarvisService extends ChangeNotifier {
       if (r4 != null) {
         await _say(r4.speak);
         unawaited(CoreServices.instance.onTurn(trimmed, r4.speak));
+        await _startFollowUpListening();
+        return;
+      }
+    }
+
+    // 0e. Aşama 5: mobilya tasarımı, iş defteri, FORGE, ilgili ekranlar.
+    if (CoreServices.instance.ready) {
+      final r5 = await JarvisCore.instance
+          .run('stage5', () => Stage5Service.instance.handle(trimmed), timeout: const Duration(seconds: 120));
+      if (r5 != null) {
+        switch (r5.screen) {
+          case Stage5Screen.furniture:
+            _openNamed('furniture', (_) => const FurnitureScreen());
+          case Stage5Screen.business:
+            _openNamed('business', (_) => const BusinessScreen());
+          case Stage5Screen.text:
+            if (r5.detail != null) {
+              _openNamed('stage5_text_${DateTime.now().millisecondsSinceEpoch}',
+                  (_) => Stage5TextScreen(title: r5.title ?? 'JARVIS', text: r5.detail!));
+            }
+          case Stage5Screen.none:
+            break;
+        }
+        await _say(r5.speak);
+        unawaited(CoreServices.instance.onTurn(trimmed, r5.speak));
         await _startFollowUpListening();
         return;
       }

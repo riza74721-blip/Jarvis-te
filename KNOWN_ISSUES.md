@@ -28,3 +28,11 @@
 - **EVOLUTION** kaynak kodunu okuyup düzeltme öneremez, değişiklikleri ayrı ortamda deneyemez, kendini geri alamaz.
 - **Kişisel arama** fotoğraf, belge, e-posta ve sohbet arşivlerinde aramıyor.
 - **INITIATIVE** şimdilik yalnızca "gündemin ne" denince konuşuyor; kendiliğinden araya girmiyor.
+- **AR yok:** ARCore eklentisi bu sürümde eklenmedi; sanal mobilyayı odaya ölçekli yerleştirme yok.
+- **Mobilya motoru** standart kasa yapısı kullanır (yanlar tabanın dışında, bindirme kapak). Çekmece kutusu parçaları,
+  köşe dolap, tezgâh kesimi, cam kapak ve özel birleşimler listelenmez; çekmeceli dolapta bu not ekranda yazar.
+- **Plaka yerleşimi** iyi bir yaklaşık çözüm (en kısa kenar uyumu), en iyi çözüm garantisi değil. Kesimden önce kontrol et.
+- **DXF** düz çizgi ve yazıdan oluşur (R12); CAD programında katmanlar PLAKA, PARCA, YAZI. Türkçe harfler DXF'te sadeleşir (ş→s).
+- **Excel çıktısı** CSV dosyası; Excel'de açılır ama biçimlendirme yok.
+- **FORGE** kodu derlemez ve çalıştırmaz; yalnızca herkese açık GitHub depolarına bakar, saatte 60 istek sınırı var.
+- **İş defteri** internetten müşteri ya da rakip araştırmaz; fiyatlar senin kaydettiğin günkü fiyatlar.

@@ -80,6 +80,7 @@ class CoreServices extends ChangeNotifier {
   /// Aşama 4 durumu (etkinlik günlüğü, fikirler, inisiyatif, gece bakımı);
   /// cihazda şifreli, buluta gitmez.
   late MemoryPersistence stage4Store;
+  late MemoryPersistence stage5Store;
   /// Pazarlık hesabı (Madde 82, 99); yalnızca bu oturumda, kaydedilmez.
   final NegotiationState negotiation = NegotiationState();
   final AuthorityCenter authority = AuthorityCenter();
@@ -124,6 +125,7 @@ class CoreServices extends ChangeNotifier {
       places = SpatialMemory(persistence: SecurePersistence(store, 'places'));
       cameras = CameraCenter(persistence: SecurePersistence(store, 'cameras'));
       stage4Store = SecurePersistence(store, 'stage4');
+      stage5Store = SecurePersistence(store, 'stage5');
     } catch (e) {
       // Şifreli depo açılamazsa yalnızca bu oturum için bellekte çalış.
       errors.record('core.store', e);
@@ -132,6 +134,7 @@ class CoreServices extends ChangeNotifier {
       places = SpatialMemory(persistence: InMemoryPersistence());
       cameras = CameraCenter(persistence: InMemoryPersistence());
       stage4Store = InMemoryPersistence();
+      stage5Store = InMemoryPersistence();
     }
     try {
       authority.loadJson(_decodeMap(prefs.getString(_kAuthority)));

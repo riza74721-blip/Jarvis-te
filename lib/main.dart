@@ -20,6 +20,7 @@ import 'services/task_executor.dart';
 import 'services/telegram_service.dart';
 import 'services/notes_knowledge_service.dart';
 import 'services/stage4_service.dart';
+import 'services/stage5_service.dart';
 import 'services/todo_service.dart';
 
 Future<void> main() async {
@@ -54,6 +55,11 @@ Future<void> main() async {
     await Stage4Service.instance.init(appVersion: kAppVersion);
   } catch (e) {
     debugPrint('[main] Aşama 4 başlatılamadı: ${e.runtimeType}');
+  }
+  try {
+    await Stage5Service.instance.init();
+  } catch (e) {
+    debugPrint('[main] Aşama 5 başlatılamadı: ${e.runtimeType}');
   }
 
   if (settings.jarvisAlwaysOn) {

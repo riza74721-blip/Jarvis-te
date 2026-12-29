@@ -3,6 +3,18 @@
 Testler bulutta çalışır; gerçek kişilere mesaj gitmez (sahte WhatsApp ve sahte depolarla).
 **Telefonda deneme sonuçları henüz yok.**
 
+## 1.8.0
+- `dart analyze lib test`: 0 hata.
+- `flutter test`: **254 / 254 geçti** (bulut). Telefonda denenmedi.
+- Yeni testler (test/core/stage5_test.dart, 27): plaka yerleşiminde çakışma olmaması, testere payı ve kırpma, damarlı parçanın
+  döndürülmemesi, sığmayan parça, alt dolap ve gardırop parça ölçüleri (18 ve 16 mm), menteşe ve ray seçimi, iç kapı ölçüleri,
+  bant metrajı, maliyette eksik fiyatın ayrı kalması, konuşmadan ölçü ve fiyat ayrıştırma, CSV/DXF/OBJ biçimi, Türkçe yazı tipiyle
+  PDF üretimi, iş defteri tarih ve kâr-zarar hesabı, FORGE komutları, yönlendiricide rakamların kulaklık yokken sesli
+  okunmaması, teklifin gönderilmemesi, başka komutların (arama, müzik, pazarlık, senaryo) yanlışlıkla yakalanmaması.
+- Dışarıdan denetim: örnek projenin DXF dosyası ezdxf ile hatasız açıldı (AC1009); PDF pdftotext ile Türkçe harfleriyle okundu;
+  OBJ köşe numaraları geçerli.
+- Mobilya ve iş ekranları, paylaşım penceresi ve GitHub depo özeti telefonda denenmeli.
+
 ## 1.7.0
 - `dart analyze lib`: 0 hata.
 - `flutter test`: **227 / 227 geçti** (bulut). Telefonda denenmedi.

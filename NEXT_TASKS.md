@@ -10,9 +10,9 @@ Kalan: RTSP/ONVIF canlı akış, çevrimdışı tercüme, kulaklık/hoparlör ay
 Kalan: WorkManager ile gece bakımı, kendiliğinden tahmin önerisi ve araya girme (uyandırınca komut gelmezse), fotoğraf/belge/e-posta
 araması, zaman çizelgesinde gelir-gider, makro adımlarını düzenleme ekranında hassas adım uyarısı.
 
-## Aşama 5 → 1.8.0
-BUSINESS, MIDAS, FORGE, mobilya ve mimari tasarım (mm parametrik, kesim listesi, PVC bant, plaka optimizasyonu, PDF/Excel/CAD),
-JARVIS AR (ARCore gerekli), mekânsal hafıza.
+## Aşama 5 → 1.8.0 (bitti)
+Kalan: AR (ARCore), internetten müşteri ve rakip araştırması (Aşama 6 ile), çekmece kutusu ve köşe dolap, pazarlığın proje
+maliyetini kendiliğinden alması, gerçek .xlsx çıktısı.
 
 ## Aşama 6 → 1.9.0
 ATLAS (uydu, uçuş, gemi, deprem, hava, haber, piyasa; gecikme ve doğrulanmamış bilgi işaretli), küresel kameralar,

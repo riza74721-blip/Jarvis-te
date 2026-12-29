@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/activity_log.dart';
+import '../core/business.dart' show businessAreas;
 import '../core/core_services.dart';
 import '../core/deep_memory.dart';
 import '../core/dream.dart';
@@ -16,6 +17,7 @@ import '../core/stage4_router.dart';
 import '../core/timeline.dart';
 import 'ai_service.dart';
 import 'notes_knowledge_service.dart';
+import 'stage5_service.dart';
 import 'system_diagnostics_service.dart';
 import 'todo_service.dart';
 
@@ -196,6 +198,13 @@ class Stage4Service extends ChangeNotifier implements Stage4Port {
     for (final n in NotesKnowledgeService.instance.notes) {
       out.add(TimelineEntry(n.updatedAt, 'not', n.title));
     }
+    final book = Stage5Service.instance.book;
+    for (final e in book.ledger) {
+      out.add(TimelineEntry(e.at, e.income ? 'gelir' : 'gider', e.note.isEmpty ? (businessAreas[e.area] ?? e.area) : e.note));
+    }
+    for (final c in book.customers) {
+      out.add(TimelineEntry(c.created, 'müşteri', '${c.name}${c.need.isEmpty ? '' : ': ${c.need}'}'));
+    }
     for (final i in ideas.ideas) {
       out.add(TimelineEntry(i.createdAt, 'fikir', i.text));
     }
@@ -219,6 +228,16 @@ class Stage4Service extends ChangeNotifier implements Stage4Port {
     }
     for (final i in ideas.ideas) {
       yield SearchDoc('fikir', i.createdAt, i.text);
+    }
+    final book = Stage5Service.instance.book;
+    for (final c in book.customers) {
+      yield SearchDoc('müşteri', c.lastContact, '${c.name}, ${businessAreas[c.area]}. ${c.need}');
+    }
+    for (final s in book.stock) {
+      yield SearchDoc('stok', null, s.name);
+    }
+    for (final p in book.prices) {
+      yield SearchDoc('tedarikçi fiyatı', p.at, '${p.supplier}: ${p.item}');
     }
   }
 
