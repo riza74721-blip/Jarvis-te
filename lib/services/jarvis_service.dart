@@ -48,6 +48,10 @@ import 'stage5_service.dart';
 import '../core/stage5_router.dart';
 import '../screens/stage5/business_screen.dart';
 import '../screens/stage5/furniture_screen.dart';
+import 'stage6_service.dart';
+import '../core/stage6_router.dart';
+import '../screens/stage6/devices_screen.dart';
+import '../screens/stage6/pc_pair_screen.dart';
 import 'security_alert_service.dart';
 import 'sentry_service.dart';
 import 'settings_service.dart';
@@ -211,6 +215,13 @@ class JarvisService extends ChangeNotifier {
     unawaited(ProactiveAgentService.instance.evaluateProactiveNeeds());
     if (!authority.halted) ProactiveAgentService.instance.startProactiveMonitor();
     authority.registerStopHandler(() => ProactiveAgentService.instance.stopProactiveMonitor());
+    // Aşama 6: bilgisayar işi bittiğinde haber ver; bilgisayardan yazılan
+    // mesajlar normal komut gibi işlenir (Seviye 3 yine telefonda onay ister).
+    Stage6Service.instance.onAnnounce = (t) {
+      if (CoreServices.instance.authority.halted) return;
+      unawaited(_say(t));
+    };
+    Stage6Service.instance.onRemoteCommand = (t) => processCommand(t);
     CoreServices.instance.resumeHandlers.add(() => ProactiveAgentService.instance.startProactiveMonitor());
     // Aşama 3: "her şeyi durdur" canlı kamerayı ve izlemeyi de kapatır.
     authority.registerStopHandler(() => unawaited(LiveVisionService.instance.close()));
@@ -1238,6 +1249,32 @@ class JarvisService extends ChangeNotifier {
         }
         await _say(r5.speak);
         unawaited(CoreServices.instance.onTurn(trimmed, r5.speak));
+        await _startFollowUpListening();
+        return;
+      }
+    }
+
+    // 0f. Aşama 6: ATLAS (deprem, hava, döviz, haber, uzay, gemi, araştırma),
+    // akıllı ev (Home Assistant), bilgisayar bağlantısı ve devamlılık.
+    if (CoreServices.instance.ready) {
+      final r6 = await JarvisCore.instance
+          .run('stage6', () => Stage6Service.instance.handle(trimmed), timeout: const Duration(seconds: 90));
+      if (r6 != null) {
+        switch (r6.screen) {
+          case Stage6Screen.devices:
+            _openNamed('devices', (_) => const DevicesScreen());
+          case Stage6Screen.pair:
+            _openNamed('pc_pair', (_) => const PcPairScreen());
+          case Stage6Screen.text:
+            if (r6.detail != null) {
+              _openNamed('stage6_text_${DateTime.now().millisecondsSinceEpoch}',
+                  (_) => Stage5TextScreen(title: r6.title ?? 'JARVIS', text: r6.detail!));
+            }
+          case Stage6Screen.none:
+            break;
+        }
+        await _say(r6.speak);
+        unawaited(CoreServices.instance.onTurn(trimmed, r6.speak));
         await _startFollowUpListening();
         return;
       }

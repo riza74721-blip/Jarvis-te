@@ -35,4 +35,29 @@
 - **DXF** düz çizgi ve yazıdan oluşur (R12); CAD programında katmanlar PLAKA, PARCA, YAZI. Türkçe harfler DXF'te sadeleşir (ş→s).
 - **Excel çıktısı** CSV dosyası; Excel'de açılır ama biçimlendirme yok.
 - **FORGE** kodu derlemez ve çalıştırmaz; yalnızca herkese açık GitHub depolarına bakar, saatte 60 istek sınırı var.
-- **İş defteri** internetten müşteri ya da rakip araştırmaz; fiyatlar senin kaydettiğin günkü fiyatlar.
+- **İş defteri** fiyatları senin kaydettiğin günkü fiyatlar. 1.9.0'dan beri müşteri ve rakip araştırması Brave anahtarınla yapılabilir (bkz. aşağı).
+
+### 1.9.0 (Aşama 6)
+- **Canlı veri adresleri burada denenemedi.** Derleme ortamının ağı AFAD, USGS, Open-Meteo, TCMB, CoinGecko, ISS, haber
+  kaynakları ve aisstream'e izin vermiyor. Ayrıştırıcılar bu servislerin belgelenmiş biçimine göre yazılmış örnek verilerle
+  test edildi. Bir servis biçimini değiştirirse o kaynak "veri alınamadı" der, uydurma veri göstermez. Telefonda denenmesi gerekir.
+- **AFAD saat dilimi:** AFAD sorgusu bitiş saatine 3 saat pay eklenerek yapılıyor (saat dilimi belirsizliği yüzünden son
+  depremlerin kaçmaması için). Saatler AFAD'ın verdiği gibi gösterilir.
+- **Deprem tahmini yok.** "Deprem olacak mı" sorusuna bilimsel olarak tahmin yapılamadığı söylenir.
+- **Altın ve BIST:** ücretsiz resmi bir kaynak bulunamadı; JARVIS fiyat uydurmaz, bunu söyler. Döviz TCMB'den (gün içinde
+  bir kez güncellenir), kripto CoinGecko'dan. JARVIS alım satım yapmaz.
+- **Uydu:** yalnızca Uluslararası Uzay İstasyonu konumu. Diğer uyduların yörünge hesabı yok.
+- **Gemiler:** aisstream.io ücretsiz anahtarını senin girmen gerekir; yalnızca birkaç deniz bölgesi tanımlı.
+- **Araştırma (rakip, müşteri, internette ara):** Brave Search anahtarını senin girmen gerekir; anahtar yoksa genel sorular
+  eski Wikipedia yoluyla cevaplanır. Sonuçlar kaynak bağlantılarıyla verilir; bağlantılarda yazmayan bilgi "doğrulanmamış" sayılır.
+- **Akıllı ev:** yalnızca Home Assistant üzerinden. Cihaz adla eşleşir; birden fazla cihaz uyarsa sorar, tahmin etmez.
+  Kilit, alarm, kapı ve garaj her seferinde onay ister. Home Assistant hata verirse "yapıldı" denmez. Orijinal koddan gelen
+  eski akıllı ev cevaplayıcısı denetlemeden "tamam" diyordu ve demo cihaz ekliyordu; 1.9.0'da sesli komutlar artık önce
+  yeni denetimli yoldan geçiyor, eski ekran ise hâlâ duruyor (Aşama 7'de gözden geçirilecek). MQTT ve Matter'a doğrudan bağlantı yok.
+- **Bilgisayar (REMOTE PC):** bilgisayarda pc-yardimci/jarvis_pc.py çalışmalı, telefonla aynı ağda olmalı. Yalnızca
+  config.json'a senin yazdığın komutlar ve uygulamalar çalışır. Uzak masaüstü (ekranı görme, fare) yok. Bağlantı yerel ağda
+  HTTP üzerinden ama her istek AES-256-GCM ile şifreli; eski ya da tekrar eden istek reddedilir. İptal: telefonda
+  "bilgisayar bağlantısını kaldır" ya da bilgisayarda `--eslesmeyi-kaldir`.
+- **Devamlılık:** yalnızca JARVIS uygulaması açıkken çalışır; bilgisayardan yazılan mesajlar 10 saniyede bir alınır.
+  Seviye 3 işler bilgisayardan istense de telefonda onay ister.
+- **Herkese açık kameralar:** liste yok. Eklediğin kameranın görüntüsünde tarih yoksa canlı olup olmadığı doğrulanamaz denir.

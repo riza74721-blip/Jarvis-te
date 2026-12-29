@@ -1,6 +1,6 @@
 # Özellik Durumu (madde 1–112)
 
-Güncelleme: 1.8.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
+Güncelleme: 1.9.0. "Çalışıyor" = kodda var ve bulut testlerinden geçti. **Hiçbiri telefonda denenmedi**;
 telefon sonuçları geldikçe bu tablo güncellenir.
 
 Etiketler:
@@ -46,14 +46,20 @@ Etiketler:
 |---|---|---|
 | Telefon kamerası merkezi | K | 1.6.0: kullanıcının eklediği yetkili kameralardan anlık görüntü (HTTP/HTTPS JPEG/PNG), şifre telefonda şifreli, "canlı değil" ve saat etiketi, "dükkân kamerasına bak". Kişi tanıma yok |
 | RTSP / ONVIF / WebRTC canlı akış | Y, S | Henüz yok; RTSP adresi eklenirse açıkça desteklenmiyor denir |
-| Herkese açık canlı kameralar | Y, S | Aşama 6; arşiv görüntüsü canlı diye gösterilmez |
+| Herkese açık canlı kameralar | K, S | 1.9.0: hazır liste yok; eklediğin kameranın görüntü yaşı söylenir, tarih yoksa canlı olduğu doğrulanamaz denir |
 
 ## 60–72 · ATLAS
 | Konu | Durum | Not |
 |---|---|---|
 | Uçuş radarı | K, S | Gerçek OpenSky verisi; 1.4.0'da uydurma uçaklar kaldırıldı; veri yoksa söyler |
 | ISS konumu | K, S | open-notify; ulaşılamazsa gösterilmez |
-| Uydu, gemi, deprem, hava, haber, piyasa, 3B merkez, sesli brifing | Y, S | Aşama 6; gecikme ve doğrulanmamış bilgi işaretlenecek; deprem tahmini yapılmaz |
+| Deprem | K, S | 1.9.0: AFAD (Türkiye), USGS (dünya); büyüklük, yer, saat, kaynak. Tahmin yapılmaz. Canlı adres burada denenemedi |
+| Hava durumu | K, S | 1.9.0: Open-Meteo, şehir adıyla, bugün/yarın/öbür gün; şehir hatırlanır |
+| Piyasa | K, S | 1.9.0: döviz TCMB, kripto CoinGecko, veri saatiyle. Altın ve BIST için ücretsiz resmi kaynak yok, uydurulmaz |
+| Haber | K, S | 1.9.0: RSS başlıkları kaynak adıyla; kaynak listesi değiştirilebilir; doğrulanmamış diye işaretlenir |
+| Gemi | K, S | 1.9.0: aisstream.io, kendi ücretsiz anahtarınla, tanımlı deniz bölgeleri |
+| Uydu | Y, S | Yalnızca ISS; yörünge hesabı yok |
+| 3B merkez, sesli brifing | Y | Sonraki sürümler |
 
 ## 73–92
 | # | Modül | Durum | Not |
@@ -66,17 +72,17 @@ Etiketler:
 | 78 | DREAM | K | 1.7.0: varsayılan kapalı; "gece bakımını aç" denirse 01–06 arası, şarjda, pil ≥ %50, sıcaklık ≤ 38 °C iken hafızayı toparlar, hataları ve bekleyen işleri gözden geçirir, sabah özeti hazırlar ("gece raporu"). Ücretli servis kullanmaz. Uygulama işlemi kapalıysa çalışmaz (WorkManager yok) |
 | 79 | FORGE | K, S | 1.8.0: kod yazma, inceleme, hata ve derleme çıktısı analizi, test senaryosu, doküman, uygulama/oyun/site tasarımı (yapay zekâ anahtarı gerekir); herkese açık GitHub depo bilgisi ve özeti. Kodu derlemez, çalıştırmaz; erişimi olmayan sistemde işlem yaptığını söylemez |
 | 80 | SENTINEL | K | Ağ denetimi var; dolandırıcılık bağlantı kontrolü Aşama 7 |
-| 81 | BUSINESS | K | 1.8.0: müşteri, durum, takip hatırlatması, satış fırsatı, stok, gelir-gider, kâr-zarar, tedarikçi fiyat karşılaştırması, alacak ve ödeme hatırlatması; mobilya, yapı market, yazılım, oyun ayrı. İnternetten müşteri ve rakip araştırması yok (Aşama 6) |
+| 81 | BUSINESS | K | 1.8.0: müşteri, durum, takip hatırlatması, satış fırsatı, stok, gelir-gider, kâr-zarar, tedarikçi fiyat karşılaştırması, alacak ve ödeme hatırlatması; mobilya, yapı market, yazılım, oyun ayrı. 1.9.0: rakip ve müşteri araştırması Brave Search ile (kendi anahtarınla), kaynak bağlantılarıyla |
 | 82 | NEGOTIATOR | K | 1.8.0: mobilya maliyeti ve taslak teklif hazır, ama pazarlık bu maliyeti kendiliğinden almaz. 1.6.0: kullanıcının girdiği taban fiyat, indirim sınırı, taksit; gizli rakamlar kulaklık yoksa yalnızca ekranda. Fiyat taahhüdü yok |
 | 83 | TRANSLATOR | K | 1.6.0: iki yönlü sesli tercüme, 15 dil, altyazı ekranı, sıra değiştirme. Yapay zekâ bağlantısı gerekir; çevrimdışı yok. Kulaklık/hoparlör ayrımı yok |
-| 84 | SMART HOME | K, S | Home Assistant sunucusu gerekir |
+| 84 | SMART HOME | K, S | 1.9.0: Home Assistant üzerinden; adla eşleştirme, belirsizse sorar, sonuç doğrulanır, kilit/alarm/garaj her seferinde onay. MQTT/Matter doğrudan yok. Telefonda denenmedi |
 | 85 | GHOST HUD | K | 1.6.0: tek dokunuş konuş, uzun bas/çift dokun panel, hızlı komutlar (göz, tercüman, görevler, her şeyi durdur), saydamlık. Taşınabilir, dinleme durumunu gösterir. Telefonda denenmedi |
 | 86 | MULTI-AGENT | K, S | 1.7.0: ATLAS, MIDAS, FORGE, NOVA, SENTINEL, MIRA, PRIME, ORACLE. "uzmanlara sor: …" göreve göre 2–3 uzman seçer (PRIME her zaman), her biri ayrı yapay zekâ çağrısı, JARVIS birleştirir; Görevler ekranına adım adım yazılır, cevap vermeyen uzman söylenir. Ayrı programlar değil, aynı modelin ayrı görev tanımları. İnternet araştırması yok |
 | 87 | OFFLINE CORE | Y, C | Telefonun yerel model kapasitesi ölçülmedi; Aşama 7 |
 | 88 | EMOTION | K | Metinden üslup ipucu; 1.5.0: ses seviyesi ve hızından kaba ipucu (duygu tespiti değil, ses kaydı yok) |
 | 89 | TIME MACHINE | K | 1.7.0: "geçen haftayla karşılaştır": komut, biten görev ve karar sayıları. 1.8.0: iş defterinin gelir-gider ve müşteri kayıtları zaman çizelgesinde. Hedef gerçekleşmesi yok |
 | 90 | IDENTITY | Y, C | Biyometrik doğrulama Aşama 7 |
-| 91 | REMOTE PC | Y, S | Bilgisayara yardımcı program gerekir; Aşama 6 |
+| 91 | REMOTE PC | K, S | 1.9.0: Python yardımcısı, QR eşleştirme, AES-256-GCM, izinli komut/uygulama, iş bitince haber, dosya gönderme, iptal. Uzak masaüstü yok. Bu makinede gerçek yardımcıyla denendi; telefonda denenmedi |
 | 92 | MISSION CONTROL | Ç | 1.4.0: görev kaydı, adım, süre, hata, duraklat/iptal, Görevler ekranı |
 
 ## 93 · JARVIS CORE
@@ -101,7 +107,7 @@ Etiketler:
 | 100 | Senaryo simülasyonu | Ç | 1.7.0: "senaryo: yatırım 200 bin, aylık gelir 30 bin, aylık gider 12 bin, 2 yıl": iyimser, normal, kötümser; aylık net, geri dönüş süresi, dönem sonu. Senin sayıların ve benim varsayımlarım ayrı söylenir. Cihazda hesaplanır |
 | 101 | Mekânsal hafıza | Ç | 1.6.0: bkz. "Eşyanın yerini hatırlama"; şifreli |
 | 102 | Mobilya ve mimari tasarım | Ç | 1.8.0: 7 ürün tipi, mm parça ölçüsü, kalınlık, testere payı, damar yönü, bant, aksesuar, plaka optimizasyonu, ön/3B/patlatılmış görünüm, maliyet (senin fiyatlarınla), taslak teklif; PDF, CSV, DXF, OBJ. Mimari (oda planı) yok; çekmece kutusu ve köşe dolap yok |
-| 103 | Cihazlar arası devamlılık | Y, S | Aşama 6 |
+| 103 | Cihazlar arası devamlılık | K, S | 1.9.0: son 20 konuşma bilgisayardaki sayfada, oradan yazılan JARVIS'e gelir. Yalnızca uygulama açıkken; seviye 3 telefonda onay ister |
 | 104 | Doğal konuşma kesintisi | Ç, A | 1.5.0: dur, sus, geç, kısalt, devam et, baştan anlat, orayı tekrar söyle, konuyu değiştir, bir dakika, beni dinle; kesilen ses yeniden başlamaz. Konuşurken sesle kesmek için önce ekrana dokunmak gerekiyor |
 | 105 | Kişisel zaman çizelgesi | K | 1.7.0: "bugün / bu hafta / bu ay / bu yıl ne yaptım": komut, biten görev, karar, proje, not, fikir. Gelir-gider ve hatırlatmalar henüz dahil değil |
 | 106 | Karar denetimi | K, S | 1.7.0: "karar verdim: …" kararı hafızaya yazar, hafızadaki proje ve geçmiş kararlarla karşılaştırır, çelişkiyi gerekçesiyle söyler. Yapay zekâ gerekir |

@@ -386,7 +386,8 @@ void main() {
     test('AR ve internet araştırması dürüstçe yok denir', () async {
       final r = Stage5Router(FakePort());
       expect((await r.handle('artırılmış gerçeklikle odama yerleştir'))!.speak, contains('yok'));
-      expect((await r.handle('rakip analizi yap'))!.speak, contains('henüz yok'));
+      // 1.9.0: internet araştırması Aşama 6'ya geçti; Aşama 5 bu cümleyi bırakır.
+      expect(await r.handle('rakip analizi yap'), isNull);
       expect(await r.handle('bugün hava nasıl'), isNull);
       for (final other in ['domates 20 lira', 'annemi ara', 'yarın saat 9 da uyandır', 'whatsapptan Elif\'e yaz geliyorum',
         'kapıyı kapat', 'müzik aç', 'ya fiyatlar yüzde 20 artarsa', 'taban fiyat 5000']) {

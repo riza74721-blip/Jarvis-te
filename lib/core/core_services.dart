@@ -81,6 +81,10 @@ class CoreServices extends ChangeNotifier {
   /// cihazda şifreli, buluta gitmez.
   late MemoryPersistence stage4Store;
   late MemoryPersistence stage5Store;
+  late MemoryPersistence stage6Store;
+
+  /// Her konuşma turundan sonra çağrılır (ör. bilgisayara devamlılık özeti).
+  final List<void Function(String user, String assistant)> turnListeners = [];
   /// Pazarlık hesabı (Madde 82, 99); yalnızca bu oturumda, kaydedilmez.
   final NegotiationState negotiation = NegotiationState();
   final AuthorityCenter authority = AuthorityCenter();
@@ -126,6 +130,7 @@ class CoreServices extends ChangeNotifier {
       cameras = CameraCenter(persistence: SecurePersistence(store, 'cameras'));
       stage4Store = SecurePersistence(store, 'stage4');
       stage5Store = SecurePersistence(store, 'stage5');
+      stage6Store = SecurePersistence(store, 'stage6');
     } catch (e) {
       // Şifreli depo açılamazsa yalnızca bu oturum için bellekte çalış.
       errors.record('core.store', e);
@@ -135,6 +140,7 @@ class CoreServices extends ChangeNotifier {
       cameras = CameraCenter(persistence: InMemoryPersistence());
       stage4Store = InMemoryPersistence();
       stage5Store = InMemoryPersistence();
+      stage6Store = InMemoryPersistence();
     }
     try {
       authority.loadJson(_decodeMap(prefs.getString(_kAuthority)));
@@ -287,6 +293,11 @@ class CoreServices extends ChangeNotifier {
 
   /// Her konuşma turundan sonra: anlık hafıza + kısa süreli kayıt + açık ipuçları.
   Future<void> onTurn(String userText, String assistantText) async {
+    for (final l in List.of(turnListeners)) {
+      try {
+        l(userText, assistantText);
+      } catch (_) {}
+    }
     if (!ready) return;
     await _guard('memory.turn', () async {
       memory.recordInstant('user', userText);

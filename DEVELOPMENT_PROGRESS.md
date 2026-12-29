@@ -84,3 +84,20 @@ Biten:
 - Dinamik arayüz (108): komuta göre mobilya, iş defteri ya da sonuç ekranı açılır.
 Kalan: AR (111, ARCore eklenmedi), internetten müşteri ve rakip araştırması (Aşama 6 ATLAS ile), pazarlığın proje maliyetini
 kendiliğinden alması, kodu derleyip çalıştırma, çekmece kutusu parçaları, köşe dolap ve özel ölçülü ürünler.
+
+## 1.9.0 — Aşama 6 (teslim edildi)
+Biten:
+- ATLAS (60–72): deprem (AFAD, dünya için USGS; tahmin yok), hava durumu (Open-Meteo, şehir adıyla, yarın/öbür gün),
+  döviz (TCMB), kripto (CoinGecko), haber başlıkları (RSS, kaynak adıyla; listeyi değiştirebilirsin), ISS konumu,
+  gemi trafiği (aisstream, kendi anahtarınla). Her cevapta kaynak ve veri saati; veri gelmezse uydurmaz.
+- Araştırma (81, 63): "rakiplerimi araştır: …", "potansiyel müşteri bul: …", "internette ara: …". Brave Search sonuçları ve
+  yapay zekâ özeti, kaynak bağlantılarıyla. Anahtar senin.
+- SMART HOME (84): Home Assistant adresi ve jetonu Cihazlar ekranında. "Salon lambasını aç", "klimayı kapat",
+  "ev cihazlarını listele", "mutfak ışığı açık mı". İzin verilmediyse sorar; kilit/alarm/garaj her seferinde onay ister;
+  sonuç Home Assistant'tan doğrulanır.
+- REMOTE PC (91): bilgisayar yardımcısı (Python), QR ile eşleştirme, AES-256-GCM, izinli komut ve uygulama listesi,
+  iş bitince sesli haber, telefondan bilgisayara dosya gönderme (25 MB), bağlantıyı iptal etme.
+- Devamlılık (103): telefondaki son konuşma bilgisayarda "kaldığın yer" sayfasında görünür; oradan yazılan mesaj JARVIS'e gelir.
+- Kamera merkezi: eklenen kamera görüntüsünün yaşı söylenir; tarih yoksa canlı olduğu söylenmez.
+- Cihazlar ekranı (menüde "Cihazlar") ve QR eşleştirme ekranı.
+Kalan: bkz. NEXT_TASKS.md (uydu yörüngesi, altın/BIST, uzak masaüstü, uygulama kapalıyken devamlılık, MQTT/Matter).

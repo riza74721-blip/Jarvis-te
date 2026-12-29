@@ -12,6 +12,8 @@ class CameraCenterService {
   CameraCenterService._();
   static final CameraCenterService instance = CameraCenterService._();
 
+  Map<String, String> _lastHeaders = const {};
+
   Future<Uint8List> fetch(CameraSource c) async {
     if (c.isRtsp) {
       throw const CameraFetchError('Bu adres RTSP canlı akışı. Şimdilik yalnızca HTTP anlık görüntü (snapshot) adresiyle bakabiliyorum.');
@@ -29,6 +31,7 @@ class CameraCenterService {
     if (!type.startsWith('image/') && !_looksLikeImage(r.bodyBytes)) {
       throw CameraFetchError('${c.name} adresi görüntü döndürmedi. Kameranın "snapshot" adresini girmen gerekiyor.');
     }
+    _lastHeaders = r.headers;
     return r.bodyBytes;
   }
 
@@ -42,7 +45,7 @@ class CameraCenterService {
       final at = DateTime.now();
       final ans = await AiService.instance.completeMultimodal(prompt: buildSnapshotPrompt(c.name, at), base64Image: base64Encode(img));
       final hh = '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
-      return '${c.name}, $hh anlık görüntü: ${ans.trim()}';
+      return '${c.name}, $hh anlık görüntü: ${ans.trim()}${isLanCamera(c.url) ? '' : ' ${snapshotAgeNote(_lastHeaders, at)}'}';
     } on CameraFetchError catch (e) {
       return e.message;
     } catch (e) {

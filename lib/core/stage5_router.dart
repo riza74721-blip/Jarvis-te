@@ -55,6 +55,8 @@ class Stage5Router {
   Future<Stage5Reply?> handle(String text) async {
     final f = _clean(text);
     if (f.isEmpty) return null;
+    // İnternet araştırması (rakip, müşteri, "internette ara") 1.9.0'dan beri Aşama 6'da.
+    if (RegExp(r'rakip|potansiyel musteri|musteri arastir|internette ara|internetten (bul|ara)|arastir').hasMatch(f)) return null;
     final r = _furniture(text, f) ?? _business(text, f) ?? await _forge(text, f) ?? _misc(f);
     if (r != null && (r.title ?? '').startsWith('share:')) {
       final kind = r.title!.substring(6);
@@ -79,10 +81,6 @@ class Stage5Router {
           'Artırılmış gerçeklik bu sürümde yok. Ölçekli yerleştirme için ARCore gerekiyor ve henüz eklemedim. '
           'Şimdilik mobilya ekranında 3B ve patlatılmış görünüm var.',
           screen: Stage5Screen.furniture);
-    }
-    if (RegExp(r'rakip analizi|rakiplerimi (arastir|incele)|potansiyel musteri (bul|arastir)|musteri arastir').hasMatch(f)) {
-      return const Stage5Reply('İnternetten müşteri ya da rakip araştırması henüz yok. Kendi müşteri kayıtlarından '
-          'fırsatları söyleyebilirim: "satış fırsatları" de.');
     }
     if (RegExp(r'(mobilya|tasarim|kesim) ekranini? ac|mobilya tasarimi ac').hasMatch(f)) {
       return const Stage5Reply('Mobilya ekranını açtım.', screen: Stage5Screen.furniture);

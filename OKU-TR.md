@@ -98,6 +98,24 @@ Temel kodun MIT lisansı LICENSE dosyasında ve uygulamada Ayarlar > Hakkında >
     "derleme hatasını analiz et", "test senaryosu yaz: …", "doküman yaz: …", "oyun tasarla: …",
     "github incele sahip/depo" (herkese açık depo bilgisi ve özet). Kodu derlemez ve çalıştırmaz; öyle söyler.
   - AR yok: "odama yerleştir" denince bunu söyler ve 3B görünümü açar.
+- 1.9.0: Aşama 6 (ATLAS, akıllı ev, bilgisayar, araştırma). Menüde "Cihazlar".
+  - ATLAS: "son depremler", "dünyada büyük deprem var mı", "İzmir'de hava nasıl", "yarın yağmur yağacak mı", "dolar kaç",
+    "döviz kurları", "bitcoin kaç", "haberleri oku", "uzay istasyonu nerede", "İstanbul boğazında kaç gemi var" (gemi için
+    aisstream.io ücretsiz anahtarı Cihazlar ekranına). Her cevapta kaynak ve saat. Deprem tahmini yapmaz; altın ve borsa için
+    ücretsiz resmi kaynak olmadığını söyler.
+  - Araştırma (Brave Search anahtarı Cihazlar ekranına): "rakiplerimi araştır: Kadıköy mutfak dolabı",
+    "potansiyel müşteri bul: …", "internette ara: …". Kaynak bağlantılarıyla.
+  - Akıllı ev: Cihazlar ekranına Home Assistant adresi ve uzun süreli erişim jetonu. "Salon lambasını aç", "klimayı kapat",
+    "ev cihazlarını listele". İlk seferde izin sorar; kilit, alarm ve garaj her seferinde onay ister.
+  - Bilgisayar: pc-yardimci klasöründeki jarvis_pc.py.
+    1. Bilgisayara Python kur, `pip install cryptography qrcode psutil` (qrcode ve psutil isteğe bağlı).
+    2. `python jarvis_pc.py` çalıştır; ekranda QR çıkar. Telefon ile bilgisayar aynı Wi-Fi'de olmalı.
+    3. Telefonda Cihazlar > Bilgisayarı eşleştir > QR'ı okut (ya da yazan satırı yapıştır).
+    4. Çalıştırılacak komutları ve uygulamaları bilgisayarda config.json'a kendin yaz ("komutlar", "uygulamalar").
+       JARVIS yalnızca bunları çalıştırır.
+    Komutlar: "bilgisayar durumu", "bilgisayarda neler çalıştırabilirsin", "bilgisayarda derle'yi çalıştır",
+    "bilgisayarda chrome'u aç", "bilgisayara dosya gönder", "bilgisayar bağlantısını kaldır".
+    Devamlılık: "devamlılığı aç" deyince son konuşma bilgisayarda http://127.0.0.1:8765/ sayfasında görünür, oradan yazabilirsin.
 
 ## Bilinen sınırlar
 - Konuşma tanıma Google'ın tanıyıcısına bağlı. Bazı telefonlarda Google tanıyıcı Türkçede "hata 7" verebilir;

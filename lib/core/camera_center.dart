@@ -135,3 +135,36 @@ String buildSnapshotPrompt(String cameraName, DateTime takenAt) {
       'Görüntüde gerçekten görünenleri 1-3 kısa Türkçe cümleyle anlat: insan var mı, kapı/ışık durumu, dikkat çeken bir şey. '
       'Kişilerin kim olduğunu söyleme. Net görünmeyen bir şeyi tahmin etme; "net görünmüyor" de.';
 }
+
+DateTime? _httpDate(String? s) {
+  if (s == null) return null;
+  final m = RegExp(r'(\d{1,2}) ([A-Za-z]{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2})').firstMatch(s);
+  if (m == null) return null;
+  const mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  final mi = mon.indexOf(m.group(2)!.toLowerCase());
+  if (mi < 0) return null;
+  return DateTime.utc(int.parse(m.group(3)!), mi + 1, int.parse(m.group(1)!), int.parse(m.group(4)!), int.parse(m.group(5)!),
+      int.parse(m.group(6)!));
+}
+
+/// Herkese açık kameralarda arşiv görüntüsünü canlı diye sunmamak için
+/// (Madde 63): sunucunun bildirdiği görüntü zamanı. Bilgi yoksa açıkça söyler.
+String snapshotAgeNote(Map<String, String> headers, DateTime now) {
+  final lm = _httpDate(headers['last-modified']);
+  if (lm == null) return 'Sunucu görüntünün zamanını bildirmedi; canlı olup olmadığını doğrulayamam.';
+  final mins = now.toUtc().difference(lm).inMinutes;
+  if (mins <= 2) return 'Sunucuya göre görüntü az önce güncellendi.';
+  if (mins < 60) return 'Sunucuya göre görüntü $mins dakika önce güncellendi; canlı değil.';
+  if (mins < 60 * 48) return 'Sunucuya göre görüntü ${mins ~/ 60} saat önce güncellendi; eski görüntü, canlı değil.';
+  return 'Sunucuya göre görüntü ${mins ~/ (60 * 24)} gün önce güncellendi; arşiv görüntüsü, canlı değil.';
+}
+
+/// Ev ağındaki kamera mı (10.x, 192.168.x, 172.16–31.x, .local)? Değilse
+/// herkese açık sayılır ve görüntü yaşı söylenir.
+bool isLanCamera(String url) {
+  final h = Uri.tryParse(url)?.host ?? '';
+  if (h.endsWith('.local') || h == 'localhost') return true;
+  final p = h.split('.').map(int.tryParse).toList();
+  if (p.length != 4 || p.any((e) => e == null)) return false;
+  return p[0] == 10 || p[0] == 127 || (p[0] == 192 && p[1] == 168) || (p[0] == 172 && p[1]! >= 16 && p[1]! <= 31);
+}

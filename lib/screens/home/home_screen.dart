@@ -28,6 +28,7 @@ import '../vision/live_vision_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stage5/business_screen.dart';
 import '../stage5/furniture_screen.dart';
+import '../stage6/devices_screen.dart';
 
 /// Main screen: live task transcript, task input with voice, overlay toggle.
 class HomeScreen extends StatefulWidget {
@@ -479,6 +480,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(MaterialPageRoute(
                     settings: const RouteSettings(name: 'business'), builder: (_) => const BusinessScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.devices_other_rounded, color: Color(0xFF00E5FF)),
+              title: const Text('Cihazlar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text('Akıllı ev, bilgisayar, ATLAS ayarları', style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(MaterialPageRoute(
+                    settings: const RouteSettings(name: 'devices'), builder: (_) => const DevicesScreen()));
               },
             ),
             ListTile(
